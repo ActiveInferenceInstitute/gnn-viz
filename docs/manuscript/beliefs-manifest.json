@@ -1,0 +1,14 @@
+{
+  "files": {
+    "beliefs.csv": "dcfb40c9791c2cbafc20ff244efc8c36004607b967bd64971c159d91701256e1",
+    "figure.svg": "eac8c3e86774e5590cfadf9d2c4fdfb82f6750e544aaf3b7e937c1fe34f4950f",
+    "index.html": "98c14df389a773d446cf13e5cbbd948f5acaf3b82a7b3994051ad97e5a2ab413"
+  },
+  "generator_version": "0.1.0",
+  "input_schema": "gnn-belief-series/v1",
+  "input_sha256": "f4651654c46e18b1cf0149e127d0f3b3cc3b0c2b3789c8ef38fe035881ab21fc",
+  "rows": {
+    "beliefs": 6
+  },
+  "schema": "gnn-visual-report/v1"
+}

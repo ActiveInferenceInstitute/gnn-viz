@@ -1,0 +1,11 @@
+title: "Offline visual inspection of GNN routes, deliveries and belief trajectories"
+author: Active Inference Institute
+evidence:
+  - examples/thermometers.json
+  - examples/beacon-trace.json
+  - docs/manuscript/beacon-manifest.json
+  - docs/manuscript/topology-manifest.json
+  - examples/beacon-beliefs.json
+  - examples/native-pymdp.json
+  - docs/manuscript/beliefs-manifest.json
+  - scripts/export_beacon_beliefs.py

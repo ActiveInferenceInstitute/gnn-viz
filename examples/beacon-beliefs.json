@@ -1,0 +1,53 @@
+{
+  "schema": "gnn-belief-series/v1",
+  "labels": [
+    "quiet",
+    "ringing"
+  ],
+  "provenance": {
+    "run_id": "beacon-run",
+    "workflow_sha256": "sha256:817f43bbee10a583fad7cb40c7d3a369e23e0d449a0cf898b95278c252cab8cd",
+    "journal_sha256": "sha256:e9ac255f750dab495a201b99420aeda19238ba74955a65b12f896620bd1c067b"
+  },
+  "samples": [
+    {
+      "tick": 0,
+      "source": "beacon.belief",
+      "source_sha256": "sha256:5ba7e8f429d65268b612d384ccb251daccad8c45d390033af205a4f171f739eb",
+      "labels": [
+        "quiet",
+        "ringing"
+      ],
+      "probabilities": [
+        0.2,
+        0.8
+      ]
+    },
+    {
+      "tick": 1,
+      "source": "relay.belief",
+      "source_sha256": "sha256:a0844d61cbae493f62b2c431aefa65488b8546604c51d91c152bb49a629ce8ec",
+      "labels": [
+        "quiet",
+        "ringing"
+      ],
+      "probabilities": [
+        0.1111111111111111,
+        0.8888888888888888
+      ]
+    },
+    {
+      "tick": 2,
+      "source": "beacon.belief",
+      "source_sha256": "sha256:5ba7e8f429d65268b612d384ccb251daccad8c45d390033af205a4f171f739eb",
+      "labels": [
+        "quiet",
+        "ringing"
+      ],
+      "probabilities": [
+        0.1111111111111111,
+        0.8888888888888888
+      ]
+    }
+  ]
+}
