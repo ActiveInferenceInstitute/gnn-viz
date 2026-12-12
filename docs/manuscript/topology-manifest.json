@@ -1,11 +1,11 @@
 {
   "files": {
-    "figure.svg": "13cfa29968d7801f3310e127915b8e9f995186c9138270e0f822730a52013347",
-    "index.html": "1f4516cff3089c36ed2323d944b21cda8b4ee34df8726077e62a04b0bbe61f9b",
+    "figure.svg": "f23b980d190532e9ed8240720adcf4b7d0b24f74e10e3d3c3ab5bcc113da3e36",
+    "index.html": "19f04b38101595137c363e77abedab0ece020d9a1511da4d5d452c963302127f",
     "participants.csv": "3eda00edeb3c9aa263d394686fb324e116157840eb4bd5b9b5d2bc6d9ec21240",
     "routes.csv": "bc821a37d220cd6cd82c7c377e126cb0d1b8e6003829308d41e69f953ee6f884"
   },
-  "generator_version": "0.1.0",
+  "generator_version": "2026.12.12",
   "input_schema": "gnn-topology/v1",
   "input_sha256": "a222fad4775b5a30c5e1344084be1aad8fcedb1ccc832670242857289ec8173f",
   "rows": {

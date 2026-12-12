@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://activeinference.institute/gnn/schemas/coordinated-belief-series.schema.json",
+  "title": "Disclosed coordinator belief series",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "ports", "provenance", "samples"],
+  "properties": {
+    "schema": {"const": "gnn-belief-series/v2"},
+    "ports": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/endpoint"},
+      "description": "Exact selected publishing ports in lexicographic order."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run_id", "journal_sha256", "workflow_sha256"],
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1},
+        "journal_sha256": {"$ref": "#/$defs/sha256"},
+        "workflow_sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "samples": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/sample"},
+      "description": "Samples are unique and sorted by tick and source. Every listed port contributes at least one sample."
+    }
+  },
+  "$defs": {
+    "endpoint": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z_0-9-]*\\.[A-Za-z_][A-Za-z_0-9-]*(?![\\s\\S])"
+    },
+    "sha256": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$", "minLength": 71, "maxLength": 71},
+    "index": {"type": "integer", "minimum": 0},
+    "sample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tick", "source", "source_sha256", "labels", "probabilities"],
+      "properties": {
+        "tick": {"$ref": "#/$defs/index"},
+        "source": {"$ref": "#/$defs/endpoint"},
+        "source_sha256": {"$ref": "#/$defs/sha256"},
+        "labels": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "probabilities": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "number", "minimum": 0, "maximum": 1},
+          "description": "One probability per ordered label, with mass within 1e-8 of one."
+        },
+        "observation": {"$ref": "#/$defs/index"},
+        "action": {"$ref": "#/$defs/index"}
+      }
+    }
+  }
+}

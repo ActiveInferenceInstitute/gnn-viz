@@ -24,12 +24,24 @@ def main():
             "beacon-beliefs.svg",
             "beliefs-manifest.json",
         ),
+        (
+            "beliefs",
+            "beacon-selected-beliefs.json",
+            "beacon-selected-beliefs.svg",
+            "selected-beliefs-manifest.json",
+        ),
+        (
+            "beliefs",
+            "native-controlled-action-1.json",
+            "native-controlled.svg",
+            "controlled-beliefs-manifest.json",
+        ),
         ("trace", "beacon-trace.json", "beacon-trace.svg", "beacon-manifest.json"),
         ("topology", "thermometers.json", "thermometers.svg", "topology-manifest.json"),
     )
     with tempfile.TemporaryDirectory() as tmp:
         for kind, source, figure, manifest in cases:
-            report = Path(tmp) / kind
+            report = Path(tmp) / Path(source).stem
             render(kind, ROOT / "examples" / source, report)
             paper = ROOT / "docs/manuscript"
             for generated, retained in [

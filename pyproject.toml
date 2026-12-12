@@ -4,15 +4,25 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gnn-viz"
-version = "0.1.0"
-description = "Offline figures and evidence tables for Generalized Notation Notation topologies and recorded runs"
+version = "2026.12.12"
+description = "Offline figures and evidence tables for Generalized Notation Notation routes, runs, and belief trajectories"
 requires-python = ">=3.14"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 readme = "README.md"
 authors = [{name = "Active Inference Institute"}]
-classifiers = ["Private :: Do Not Upload"]
+classifiers = [
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
 dependencies = []
+
+[project.urls]
+Repository = "https://github.com/ActiveInferenceInstitute/gnn-viz"
+Documentation = "https://github.com/ActiveInferenceInstitute/gnn-viz/tree/main/docs"
+Issues = "https://github.com/ActiveInferenceInstitute/gnn-viz/issues"
 
 [project.scripts]
 gnn-viz = "gnn_viz.cli:main"
