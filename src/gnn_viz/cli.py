@@ -109,7 +109,7 @@ def render(kind, source, out):
         summary = f"{len({row[0] for row in table.rows})} observations and {len({row[1] for row in table.rows})} state coordinates."
         if doc["schema"] == "gnn-execution-receipt/v1":
             summary += " A single native observation uses zero-based state indices."
-    svg = serialize(figure, data_hash)
+    svg = serialize(figure)
     inline = svg.decode().split("?>", 1)[1]
     outputs = {f"{table.name}.csv": csv_bytes(table) for table in tables}
     outputs["figure.svg"] = svg
