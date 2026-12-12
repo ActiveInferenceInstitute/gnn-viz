@@ -1,0 +1,16 @@
+{
+  "files": {
+    "beliefs.csv": "dcfb40c9791c2cbafc20ff244efc8c36004607b967bd64971c159d91701256e1",
+    "figure.svg": "afb910ce6a240ca76da1c8b679021c195905ff8ddae4c7533c8ae83527bc4322",
+    "index.html": "4f3e022e5a01847c2284fc835758e039b5247d12b744642d0b377692cb9be701",
+    "inputs.csv": "b3fc6d388fb4a559c43f71fc2724ad1560ae930539d3fbe80a1149a19ad7ff4c"
+  },
+  "generator_version": "2026.12.12",
+  "input_schema": "gnn-belief-series/v2",
+  "input_sha256": "5406b4cc165ec4ca4972a30ce2b1685adc65f39238d2ad18083f26a2406f0dd3",
+  "rows": {
+    "beliefs": 6,
+    "inputs": 3
+  },
+  "schema": "gnn-visual-report/v1"
+}

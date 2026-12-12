@@ -7,5 +7,10 @@ evidence:
   - docs/manuscript/topology-manifest.json
   - examples/beacon-beliefs.json
   - examples/native-pymdp.json
+  - examples/beacon-selected-beliefs.json
+  - examples/native-controlled-action-0.json
+  - examples/native-controlled-action-1.json
   - docs/manuscript/beliefs-manifest.json
+  - docs/manuscript/selected-beliefs-manifest.json
+  - docs/manuscript/controlled-beliefs-manifest.json
   - scripts/export_beacon_beliefs.py

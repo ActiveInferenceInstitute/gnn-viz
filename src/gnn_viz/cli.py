@@ -11,8 +11,14 @@ import tempfile
 from pathlib import Path
 
 from . import __version__
-from .beliefs import belief_figure, belief_table
-from .figures import serialize, topology_figure, trace_figure
+from .beliefs import CONTROLLED, COORDINATED, belief_table, trajectory_tables
+from .figures import (
+    belief_figure,
+    serialize,
+    topology_figure,
+    trace_figure,
+    trajectory_figure,
+)
 from .records import read_document, topology_tables, trace_tables
 
 
@@ -48,14 +54,17 @@ CSS = """
 body{margin:auto;max-width:70rem;padding:clamp(.8rem,3vw,2.4rem)}
 h1{font-size:clamp(2rem,5vw,3rem)}h2{margin:.5rem 0}section{margin:2rem 0}
 .scroll{overflow:auto;max-width:100%;margin-top:1rem}svg{display:block;min-width:36rem;width:100%}
+svg[data-layout="trajectory"]{min-width:var(--trajectory-width)}
 table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid #9eafa9}
 caption{text-align:left;font-weight:bold;margin:.5rem 0}a{color:#07564c}code{overflow-wrap:anywhere}.scroll:focus{outline:2px solid #106756}
+dt{font-weight:bold}dd{margin:0 0 .5rem}a:focus-visible{outline:2px solid #106756;outline-offset:3px}
 """
 
 
 def render(kind, source, out):
     raw, doc = read_document(source)
     data_hash = hashlib.sha256(raw).hexdigest()
+    provenance = ""
     if kind == "topology":
         tables = topology_tables(doc)
         title = "Routing topology"
@@ -66,6 +75,32 @@ def render(kind, source, out):
         title = "Run trace"
         figure = trace_figure(tables)
         summary = f"Run {doc['run_id']} ({doc['state']}). {len(tables[0].rows)} deliveries, {len(tables[1].rows)} calls and {len(tables[2].rows)} journal events."
+    elif doc.get("schema") in (COORDINATED, CONTROLLED):
+        tables = trajectory_tables(doc)
+        title = "Belief trajectory"
+        figure = trajectory_figure(tables)
+        if doc["schema"] == COORDINATED:
+            summary = f"{len(tables[1].rows)} samples from {len(doc['ports'])} disclosed source ports. Each port has its own panel and state coordinates."
+            lineage = doc["provenance"]
+            provenance = (
+                "<section><h2>Run provenance</h2><dl>"
+                f"<dt>Run</dt><dd>{html.escape(lineage['run_id'])}</dd>"
+                f"<dt>Workflow</dt><dd><code>{lineage['workflow_sha256']}</code></dd>"
+                f"<dt>Journal</dt><dd><code>{lineage['journal_sha256']}</code></dd>"
+                "</dl></section>"
+            )
+        else:
+            summary = f"{len(tables[1].rows)} native filtering steps. At each step the action index identifies the transition into that step, when applicable."
+            catalog = ""
+            if "catalog_sha256" in doc:
+                catalog = f"<dt>Model catalog</dt><dd><code>{doc['catalog_sha256']}</code></dd>"
+            provenance = (
+                "<section><h2>Execution provenance</h2><dl>"
+                f"<dt>Record</dt><dd><code>{doc['record_sha256']}</code></dd>"
+                f"<dt>Output</dt><dd><code>{doc['output_sha256']}</code></dd>"
+                f"{catalog}"
+                "</dl></section>"
+            )
     else:
         table = belief_table(doc)
         tables = (table,)
@@ -83,6 +118,7 @@ def render(kind, source, out):
         f"<style>{CSS}</style><main><h1>{title}</h1><p>{html.escape(summary)}</p>"
         f'<div class="scroll" role="region" aria-label="Figure" tabindex="0">{inline}</div><p><a href="figure.svg">Download figure</a></p>'
         + "".join(html_table(table) for table in tables)
+        + provenance
         + f'<p>Input SHA-256 <code>{data_hash}</code></p><a href="manifest.json">Artifact manifest</a></main></html>\n'
     ).encode()
     manifest = {

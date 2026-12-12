@@ -5,8 +5,12 @@ import json
 import math
 import re
 
-from .figures import MUTED, TEAL, canvas, element, label
 from .records import Table, endpoint, expect, natural, objects, string, string_list
+
+COORDINATED = "gnn-belief-series/v2"
+CONTROLLED = "gnn-execution-receipt/v2"
+UNAVAILABLE = "Not recorded"
+INITIAL = "No transition"
 
 
 def sha(value):
@@ -120,67 +124,142 @@ def belief_table(doc):
     )
 
 
-def belief_figure(table):
-    axis = table.columns[0]
-    grouped = {}
-    ticks = {}
-    for tick, state, value, *_ in table.rows:
-        grouped.setdefault(state, []).append((tick, value))
-        ticks.setdefault(tick, len(ticks))
-    left = max(138, 10 * max(len(x) for x in grouped) + 60)
-    step = max(96, 12 * max(len(str(t)) for t in ticks) + 30)
-    width = max(530, left + 70 + step * (len(ticks) - 1) + 70)
-    plot_width = width - left - 70
-    height = 115 + len(grouped) * 118
-    svg = canvas(
-        width,
-        height,
-        "Recorded state probabilities",
-        "Each panel has the same vertical scale, zero to one. Labeled points represent disclosed probabilities. Columns are equally spaced observations in the supplied order. The beliefs table retains full precision and source identity.",
+def coordinated_samples(doc):
+    expect(
+        set(doc) == {"schema", "ports", "provenance", "samples"},
+        "coordinated series requires only schema, ports, provenance and samples",
     )
-    label(
-        svg, 24, 65, f"{axis} order · common probability scale from 0 to 1", color=MUTED
+    ports = tuple(endpoint(value) for value in string_list(doc["ports"], "ports"))
+    disclosed = set(ports)
+    expect(
+        ports and ports == tuple(sorted(disclosed)), "ports must be unique and sorted"
     )
+    lineage = doc["provenance"]
+    expect(
+        isinstance(lineage, dict)
+        and set(lineage) == {"run_id", "journal_sha256", "workflow_sha256"},
+        "coordinated series requires run, journal and workflow provenance",
+    )
+    string(lineage["run_id"], "provenance.run_id")
+    sha(lineage["journal_sha256"])
+    sha(lineage["workflow_sha256"])
+    required = {"tick", "source", "source_sha256", "labels", "probabilities"}
+    allowed = required | {"observation", "action"}
+    identities = {}
+    samples = []
+    previous = (-1, "")
+    for sample in objects(doc, "samples"):
+        expect(
+            required <= sample.keys() <= allowed, "unexpected coordinated sample fields"
+        )
+        tick = natural(sample["tick"], "tick")
+        source = endpoint(sample["source"])
+        expect(source in disclosed, "sample source is outside the disclosed ports")
+        expect(
+            (tick, source) > previous,
+            "samples must have unique, sorted tick/source pairs",
+        )
+        previous = (tick, source)
+        identity = sha(sample["source_sha256"])
+        labels = string_list(sample["labels"], "sample labels")
+        expect(
+            labels and len(set(labels)) == len(labels),
+            "sample labels must be unique and nonempty",
+        )
+        expect(
+            identities.setdefault(source, (identity, labels)) == (identity, labels),
+            "source model identity or state coordinates changed within a port",
+        )
+        probabilities = vector(sample["probabilities"], len(labels))
+        observation, action = (
+            natural(sample[key], key) if key in sample else UNAVAILABLE
+            for key in ("observation", "action")
+        )
+        samples.append(
+            (tick, source, identity, labels, probabilities, observation, action)
+        )
+    expect(identities.keys() == disclosed, "each disclosed port requires a sample")
+    return samples
 
-    def x_pos(tick):
-        if len(ticks) == 1:
-            return left + plot_width / 2
-        return left + (ticks[tick] / (len(ticks) - 1)) * plot_width
 
-    for tick in ticks:
-        label(svg, x_pos(tick), 93, str(tick), anchor="middle", weight="bold")
-    for i, (state, series) in enumerate(grouped.items()):
-        top = 121 + i * 118
-        label(svg, 24, top + 36, state, weight="bold")
-        for probability, y in [(1, top), (0, top + 65)]:
-            label(
-                svg, left - 17, y + 5, probability, anchor="end", color=MUTED, size=12
-            )
-            element(
-                svg,
-                "path",
-                d=f"M{left - 8} {y} H{width - 43}",
-                stroke="#a8bcb7",
-                fill="none",
-            )
-        points = [(x_pos(t), top + 65 * (1 - p)) for t, p in series]
-        if len(points) > 1:
-            coords = " ".join(f"{x:.4f},{y:.4f}" for x, y in points)
-            element(
-                svg, "polyline", points=coords, stroke=TEAL, stroke_width=2, fill="none"
-            )
-        for (tick, value), (x, y) in zip(series, points, strict=True):
-            mark = element(
-                svg, "g", data_state=state, data_tick=tick, data_probability=value
-            )
-            element(mark, "title").text = f"{state}, {axis.lower()} {tick}: {value}"
-            element(mark, "circle", cx=x, cy=y, r=5, fill=TEAL)
-            label(
-                mark,
-                x,
-                y + 19 if value > 0.5 else y - 10,
-                f"{value:.3f}",
-                anchor="middle",
-                size=12,
-            )
-    return svg
+def controlled_samples(doc):
+    expect(
+        doc.get("status") == "passed"
+        and doc.get("operation") == "categorical-controlled-filter",
+        "controlled receipt must record a passed categorical-controlled-filter",
+    )
+    source = string(doc.get("model_id", "Native model"), "model_id")
+    identity = sha(doc.get("source_sha256"))
+    sha(doc.get("record_sha256"))
+    if "catalog_sha256" in doc:
+        sha(doc["catalog_sha256"])
+    labels = string_list(doc.get("state_labels"), "state labels")
+    expect(
+        labels and len(set(labels)) == len(labels),
+        "state labels must be unique and nonempty",
+    )
+    observations, actions, posteriors, expected = (
+        doc.get(key)
+        for key in ("observations", "actions", "posteriors", "expected_posteriors")
+    )
+    expect(
+        all(
+            isinstance(value, list)
+            for value in (observations, actions, posteriors, expected)
+        )
+        and len(observations) == len(posteriors) == len(expected) == len(actions) + 1,
+        "controlled receipt needs one posterior per observation and one action per transition",
+    )
+    runtime = doc.get("runtime")
+    expect(
+        isinstance(runtime, dict) and runtime,
+        "native receipt requires runtime identity",
+    )
+    encoded = json.dumps(
+        {"posteriors": posteriors, "runtime": runtime},
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode()
+    expect(
+        sha(doc.get("output_sha256"))
+        == "sha256:" + hashlib.sha256(encoded).hexdigest(),
+        "native output digest mismatch",
+    )
+    samples = []
+    for step, (posterior, target) in enumerate(zip(posteriors, expected, strict=True)):
+        values = vector(posterior, len(labels))
+        target = vector(target, len(labels))
+        expect(
+            max(abs(a - b) for a, b in zip(values, target, strict=True)) <= 1e-8,
+            "native posterior differs from its analytic target",
+        )
+        observation = natural(observations[step], "observation")
+        action = natural(actions[step - 1], "action") if step else INITIAL
+        samples.append((step, source, identity, labels, values, observation, action))
+    return samples
+
+
+def trajectory_tables(doc):
+    coordinated = doc["schema"] == COORDINATED
+    samples = coordinated_samples(doc) if coordinated else controlled_samples(doc)
+    axis = "Tick" if coordinated else "Step"
+    return (
+        Table(
+            "beliefs",
+            (axis, "State", "Probability", "Source", "Model SHA-256"),
+            tuple(
+                (tick, state, probability, source, identity)
+                for tick, source, identity, labels, probabilities, _, _ in samples
+                for state, probability in zip(labels, probabilities, strict=True)
+            ),
+        ),
+        Table(
+            "inputs",
+            (axis, "Source", "Observation index", "Action index"),
+            tuple(
+                (tick, source, observation, action)
+                for tick, source, _, _, _, observation, action in samples
+            ),
+        ),
+    )

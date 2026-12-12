@@ -3,10 +3,10 @@
     "calls.csv": "a268a3080eed38e6da8eb1489e84aac080ce8d10e9242d49f22b5c38006337f2",
     "deliveries.csv": "de56a847427061992a2a001e0f37fce2df547d0f72feca6c150d5c16256436b1",
     "events.csv": "7da4afe16f5252f77d2e7f7933e9815911e425fc024fc4ff3a783871bc672523",
-    "figure.svg": "e63d25878142236c017f1d66318621c8d45e8e20f7d159c33a72c584aa0c1378",
-    "index.html": "d1ed57d38d7cf1f04e0bec0facdb49896b75da8fa9a92a6eb6f7923e9804c122"
+    "figure.svg": "38bf9f2acf9b7156b56fb87baf5824e1759b520c9445b897b4552ab9432c1fd9",
+    "index.html": "19ed718a95c2395cd07d3a83c3814c34a5c872805a7b551e3a8f723e356b9d39"
   },
-  "generator_version": "0.1.0",
+  "generator_version": "2026.12.12",
   "input_schema": "gnn-run-trace/v1",
   "input_sha256": "be11f7f703cc220535dd508c9a2d2a8a9fba541e4beda78e601a955dbbd41c4d",
   "rows": {
