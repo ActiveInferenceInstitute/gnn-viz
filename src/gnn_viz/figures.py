@@ -35,13 +35,11 @@ def canvas(width, height, title, description):
             "xmlns": "http://www.w3.org/2000/svg",
             "viewBox": f"0 0 {width} {height}",
             "role": "img",
-            "aria-labelledby": "title",
-            "aria-describedby": "desc",
             "font-family": "sans-serif",
         },
     )
-    element(svg, "title", id="title").text = title
-    element(svg, "desc", id="desc").text = description
+    element(svg, "title").text = title
+    element(svg, "desc").text = description
     element(svg, "rect", width=width, height=height, fill=PAPER)
     label(svg, 24, 36, title, size=23, weight="bold")
     return svg
@@ -353,5 +351,10 @@ def trajectory_figure(tables):
     return svg
 
 
-def serialize(svg):
+def serialize(svg, input_sha256):
+    # Each figure may be inlined into a document alongside other reports.
+    for attribute, tag in (("aria-labelledby", "title"), ("aria-describedby", "desc")):
+        identifier = f"{tag}-{input_sha256}"
+        svg.set(attribute, identifier)
+        svg.find(tag).set("id", identifier)
     return ET.tostring(svg, encoding="utf-8", xml_declaration=True)

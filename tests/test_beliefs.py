@@ -151,8 +151,14 @@ class Trajectories(unittest.TestCase):
                 expected,
             )
             figure = ET.parse(report / "figure.svg")
-            self.assertEqual(figure.getroot().get("aria-labelledby"), "title")
-            self.assertEqual(figure.getroot().get("aria-describedby"), "desc")
+            self.assertEqual(
+                figure.getroot().get("aria-labelledby"),
+                f"title-{manifest['input_sha256']}",
+            )
+            self.assertEqual(
+                figure.getroot().get("aria-describedby"),
+                f"desc-{manifest['input_sha256']}",
+            )
             panels = figure.findall(".//s:g[@data-source]", NS)
             self.assertEqual([p.attrib["data-source"] for p in panels], doc["ports"])
             self.assertEqual(

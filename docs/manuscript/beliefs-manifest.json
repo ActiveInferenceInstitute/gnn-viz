@@ -1,8 +1,8 @@
 {
   "files": {
     "beliefs.csv": "dcfb40c9791c2cbafc20ff244efc8c36004607b967bd64971c159d91701256e1",
-    "figure.svg": "5604d830affced74b51cc2e0b649a8d8bb281ba4bed0954cade0f5115f5eed1f",
-    "index.html": "f6755054ba675d2c1dcf81d13b0363915bbc86867456173d48608491cd25a9bd"
+    "figure.svg": "f8eeb44c548ccf6a3f853c39402db8e4d328ec6e3279fb90a1994ca3f5f087e8",
+    "index.html": "4c7125343dc2ab6528bd92f29de2fe49812b4300488915e71d055254fbed363f"
   },
   "generator_version": "2026.12.12",
   "input_schema": "gnn-belief-series/v1",
