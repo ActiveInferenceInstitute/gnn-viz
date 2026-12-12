@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite the version of gnn-viz used and retain the input and output digests from the report manifest."
+title: "gnn-viz"
+version: "2026.12.12"
+type: software
+authors:
+  - name: "Active Inference Institute"
+license: Apache-2.0
+repository-code: "https://github.com/ActiveInferenceInstitute/gnn-viz"
+abstract: "An offline renderer for Generalized Notation Notation routes, run traces, and explicitly disclosed belief trajectories."

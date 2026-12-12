@@ -21,3 +21,13 @@ gnn-viz beliefs /tmp/beacon-beliefs.json --out /tmp/beacon-beliefs-figure
 ```
 
 `native-pymdp.json` is the copied passed `two_state_bistable` categorical-state-update receipt from `gnn-execute/evidence/pymdp-two-state-bistable.json`. The recorded runtime is PyMDP 1.0.5 on CPU. SHA-256 of the original bytes is `f59a329c098e72d626d3b95408b77fc4e0abd2ee89ce668349ebbb23e0ea9e8d`. The one-sample visualization preserves positional indices and verifies the producer's posterior/runtime digest. Re-run the producer's verification to check the native worker and its model independently.
+
+`beacon-selected-beliefs.json` is a version 2 export from a fresh coordinator acceptance run. It contains two explicitly disclosed output ports and the categorical observation indices supplied through `--include-inputs`. The third sample has no recorded observation input. The producer command yields a new journal digest on each fresh run. The SHA-256 digest of the retained export is `5406b4cc165ec4ca4972a30ce2b1685adc65f39238d2ad18083f26a2406f0dd3`.
+
+```sh
+gnn-orchestrate --db /tmp/beacon-viz-fresh/runs.sqlite export-beliefs beacon-run \
+  --port beacon.belief --port relay.belief --include-inputs > /tmp/beacon-selected.json
+gnn-viz beliefs /tmp/beacon-selected.json --out /tmp/beacon-selected-figure
+```
+
+`native-controlled-action-0.json` and `native-controlled-action-1.json` are byte-for-byte copies of the Execute 2026.12.12 `pymdp-controlled-action-0.json` and `pymdp-controlled-action-1.json` receipts. Both use the catalog-bound `controlled_observation` model and PyMDP 1.0.5 on CPU. They use the same observation sequence `[0, 2]` with different transition actions. Their SHA-256 file digests are `aa642b684b3b99805bc6f9c01ff9ffb3e7dc7fbb7dbc05b97f8532a8d55ee180` and `dc87668b1c214cd787f86d899d33cc0470a6ff78747b8506d610d2d67abd429b`, respectively. Execute's local verification checks each receipt against the source model and recorded choices. [Producer evidence](https://github.com/ActiveInferenceInstitute/gnn-execute/tree/main/evidence)

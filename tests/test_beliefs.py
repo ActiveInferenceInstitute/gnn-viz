@@ -8,7 +8,8 @@ from copy import deepcopy
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from gnn_viz.beliefs import belief_table
+from gnn_viz.beliefs import belief_table, trajectory_tables
+from gnn_viz.cli import render
 
 ROOT = Path(__file__).resolve().parents[1]
 NS = {"s": "http://www.w3.org/2000/svg"}
@@ -101,3 +102,179 @@ class Beliefs(unittest.TestCase):
         ]:
             with self.subTest(edit=edit), self.assertRaisesRegex(ValueError, reason):
                 belief_table({**old, **edit})
+
+
+def simultaneous_series():
+    old = json.loads((ROOT / "examples/beacon-beliefs.json").read_text())
+    beacon, relay, later = old["samples"]
+    return {
+        "schema": "gnn-belief-series/v2",
+        "ports": ["beacon.belief", "relay.belief"],
+        "provenance": old["provenance"],
+        "samples": [
+            {**beacon, "observation": 0},
+            {**relay, "tick": 0, "labels": ["dim", "bright"], "action": 0},
+            later,
+        ],
+    }
+
+
+def read_csv(path):
+    with path.open(newline="") as stream:
+        return list(csv.DictReader(stream))
+
+
+class Trajectories(unittest.TestCase):
+    def test_simultaneous_publishers_match_source_rows_and_separate_panels(self):
+        doc = simultaneous_series()
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.json"
+            source.write_text(json.dumps(doc))
+            report = Path(tmp) / "report"
+            manifest = render("beliefs", source, report)
+            self.assertEqual(manifest["rows"], {"beliefs": 6, "inputs": 3})
+            expected = {
+                (item["source"], item["tick"], state): value
+                for item in doc["samples"]
+                for state, value in zip(
+                    item["labels"], item["probabilities"], strict=True
+                )
+            }
+            beliefs = read_csv(report / "beliefs.csv")
+            self.assertEqual(
+                {
+                    (row["Source"], int(row["Tick"]), row["State"]): float(
+                        row["Probability"]
+                    )
+                    for row in beliefs
+                },
+                expected,
+            )
+            figure = ET.parse(report / "figure.svg")
+            self.assertEqual(figure.getroot().get("aria-labelledby"), "title")
+            self.assertEqual(figure.getroot().get("aria-describedby"), "desc")
+            panels = figure.findall(".//s:g[@data-source]", NS)
+            self.assertEqual([p.attrib["data-source"] for p in panels], doc["ports"])
+            self.assertEqual(
+                {
+                    (
+                        panel.attrib["data-source"],
+                        int(mark.attrib["data-tick"]),
+                        mark.attrib["data-state"],
+                    ): float(mark.attrib["data-probability"])
+                    for panel in panels
+                    for mark in panel.findall("s:g[@data-state]", NS)
+                },
+                expected,
+            )
+            self.assertEqual(len(panels[0].findall("s:polyline", NS)), 2)
+            self.assertEqual(len(panels[1].findall("s:polyline", NS)), 0)
+            inputs = read_csv(report / "inputs.csv")
+            self.assertEqual(
+                [
+                    (r["Source"], r["Tick"], r["Observation index"], r["Action index"])
+                    for r in inputs
+                ],
+                [
+                    ("beacon.belief", "0", "0", "Not recorded"),
+                    ("relay.belief", "0", "Not recorded", "0"),
+                    ("beacon.belief", "2", "Not recorded", "Not recorded"),
+                ],
+            )
+            self.assertEqual(
+                [
+                    (
+                        panel.attrib["data-source"],
+                        mark.attrib["data-input"],
+                        mark.attrib["data-index"],
+                    )
+                    for panel in panels
+                    for mark in panel.findall("s:g[@data-input][@data-tick='0']", NS)
+                ],
+                [
+                    ("beacon.belief", "observation", "0"),
+                    ("beacon.belief", "action", "Not recorded"),
+                    ("relay.belief", "observation", "Not recorded"),
+                    ("relay.belief", "action", "0"),
+                ],
+            )
+            html = (report / "index.html").read_text()
+            self.assertIn(doc["provenance"]["journal_sha256"], html)
+            self.assertIn('<a href="inputs.csv">', html)
+
+    def test_disclosure_rejects_extra_fields_and_unstable_bindings(self):
+        original = simultaneous_series()
+        for sample, changes, diagnostic in (
+            (0, {"source": "another.port"}, "disclosed"),
+            (0, {"payload": "raw"}, "unexpected"),
+            (0, {"observation": False}, "nonnegative"),
+            (1, {"action": -1}, "nonnegative"),
+            (1, {"probabilities": [0, 0]}, "sum"),
+            (2, {"tick": 0}, "sorted"),
+            (2, {"source_sha256": "sha256:" + "0" * 64}, "identity"),
+            (2, {"labels": ["ringing", "quiet"]}, "coordinates"),
+        ):
+            with (
+                self.subTest(changes=changes),
+                self.assertRaisesRegex(ValueError, diagnostic),
+            ):
+                doc = deepcopy(original)
+                doc["samples"][sample].update(changes)
+                trajectory_tables(doc)
+        for ports, diagnostic in (
+            (["beacon.belief", "beacon.belief"], "unique"),
+            (["another.port", *original["ports"]], "requires a sample"),
+        ):
+            with (
+                self.subTest(ports=ports),
+                self.assertRaisesRegex(ValueError, diagnostic),
+            ):
+                trajectory_tables({**original, "ports": ports})
+
+    def test_native_receipts_keep_transition_actions_aligned_with_following_step(self):
+        finals = []
+        with tempfile.TemporaryDirectory() as tmp:
+            for action in (0, 1):
+                source = ROOT / "examples" / f"native-controlled-action-{action}.json"
+                doc = json.loads(source.read_bytes())
+                report = Path(tmp) / str(action)
+                render("beliefs", source, report)
+                table = read_csv(report / "beliefs.csv")
+                self.assertEqual(
+                    [float(row["Probability"]) for row in table],
+                    [value for posterior in doc["posteriors"] for value in posterior],
+                )
+                inputs = read_csv(report / "inputs.csv")
+                self.assertTrue(all(row["Source"] == doc["model_id"] for row in inputs))
+                self.assertEqual(
+                    [
+                        (row["Step"], row["Observation index"], row["Action index"])
+                        for row in inputs
+                    ],
+                    [("0", "0", "No transition"), ("1", "2", str(action))],
+                )
+                svg = ET.parse(report / "figure.svg")
+                marks = svg.findall(".//s:g[@data-input='action']", NS)
+                self.assertEqual(
+                    [m.attrib["data-index"] for m in marks],
+                    ["No transition", str(action)],
+                )
+                finals.append(doc["posteriors"][1][1])
+        self.assertAlmostEqual(finals[0], 0.717948717948718)
+        self.assertAlmostEqual(finals[1], 0.923611111111111)
+
+    def test_controlled_receipt_rejects_modified_digest_target_and_shape(self):
+        old = json.loads(
+            (ROOT / "examples/native-controlled-action-0.json").read_text()
+        )
+        for edit, reason in (
+            ({"observations": [0]}, "one posterior"),
+            ({"actions": [-1]}, "nonnegative"),
+            ({"expected_posteriors": [[0.2, 0.8], [0.3, 0.7]]}, "analytic"),
+            ({"posteriors": [[0.2, 0.8], [0.3, 0.7]]}, "digest"),
+            ({"runtime": {"platform": "different"}}, "digest"),
+            ({"catalog_sha256": "invalid"}, "sha256"),
+            ({"status": "rejected"}, "passed"),
+        ):
+            with self.subTest(edit=edit), self.assertRaisesRegex(ValueError, reason):
+                trajectory_tables({**old, **edit})

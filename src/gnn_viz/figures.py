@@ -1,6 +1,6 @@
 """Accessible static SVGs derived from the corresponding table rows."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 from xml.etree import ElementTree as ET
 
 INK = "#102d3a"
@@ -35,7 +35,8 @@ def canvas(width, height, title, description):
             "xmlns": "http://www.w3.org/2000/svg",
             "viewBox": f"0 0 {width} {height}",
             "role": "img",
-            "aria-labelledby": "title desc",
+            "aria-labelledby": "title",
+            "aria-describedby": "desc",
             "font-family": "sans-serif",
         },
     )
@@ -146,6 +147,209 @@ def trace_figure(tables):
             fill=TEAL,
         )
         label(mark, x, y + 5, value, anchor="middle", color="#ffffff", weight="bold")
+    return svg
+
+
+def belief_figure(table):
+    axis = table.columns[0]
+    grouped = {}
+    ticks = {}
+    for tick, state, value, *_ in table.rows:
+        grouped.setdefault(state, []).append((tick, value))
+        ticks.setdefault(tick, len(ticks))
+    left = max(138, 10 * max(len(x) for x in grouped) + 60)
+    step = max(96, 12 * max(len(str(t)) for t in ticks) + 30)
+    width = max(530, left + 70 + step * (len(ticks) - 1) + 70)
+    plot_width = width - left - 70
+    height = 115 + len(grouped) * 118
+    svg = canvas(
+        width,
+        height,
+        "Recorded state probabilities",
+        "Each panel has the same vertical scale, zero to one. Labeled points represent disclosed probabilities. Columns are equally spaced observations in the supplied order. The beliefs table retains full precision and source identity.",
+    )
+    label(
+        svg, 24, 65, f"{axis} order · common probability scale from 0 to 1", color=MUTED
+    )
+
+    def x_pos(tick):
+        if len(ticks) == 1:
+            return left + plot_width / 2
+        return left + (ticks[tick] / (len(ticks) - 1)) * plot_width
+
+    for tick in ticks:
+        label(svg, x_pos(tick), 93, str(tick), anchor="middle", weight="bold")
+    for i, (state, series) in enumerate(grouped.items()):
+        top = 121 + i * 118
+        label(svg, 24, top + 36, state, weight="bold")
+        for probability, y in [(1, top), (0, top + 65)]:
+            label(
+                svg, left - 17, y + 5, probability, anchor="end", color=MUTED, size=12
+            )
+            element(
+                svg,
+                "path",
+                d=f"M{left - 8} {y} H{width - 43}",
+                stroke="#a8bcb7",
+                fill="none",
+            )
+        points = [(x_pos(t), top + 65 * (1 - p)) for t, p in series]
+        if len(points) > 1:
+            coords = " ".join(f"{x:.4f},{y:.4f}" for x, y in points)
+            element(
+                svg, "polyline", points=coords, stroke=TEAL, stroke_width=2, fill="none"
+            )
+        for (tick, value), (x, y) in zip(series, points, strict=True):
+            mark = element(
+                svg, "g", data_state=state, data_tick=tick, data_probability=value
+            )
+            element(mark, "title").text = f"{state}, {axis.lower()} {tick}: {value}"
+            element(mark, "circle", cx=x, cy=y, r=5, fill=TEAL)
+            label(
+                mark,
+                x,
+                y + 19 if value > 0.5 else y - 10,
+                f"{value:.3f}",
+                anchor="middle",
+                size=12,
+            )
+    return svg
+
+
+def trajectory_figure(tables):
+    beliefs, inputs = tables
+    axis = beliefs.columns[0]
+    publishers = defaultdict(lambda: defaultdict(list))
+    contexts = defaultdict(list)
+    for tick, state, probability, source, _ in beliefs.rows:
+        publishers[source][state].append((tick, probability))
+    for tick, source, observation, action in inputs.rows:
+        contexts[source].append((tick, observation, action))
+    ticks = sorted({row[0] for row in inputs.rows})
+    left = max(
+        152,
+        10 * max(len(state) for states in publishers.values() for state in states) + 60,
+    )
+    index_width = max(
+        (
+            len(str(value))
+            for row in inputs.rows
+            for value in row[2:]
+            if isinstance(value, int)
+        ),
+        default=1,
+    )
+    step = max(88, 11 * max(index_width, max(len(str(tick)) for tick in ticks)) + 24)
+    width = max(
+        620,
+        left + step * (len(ticks) + 1),
+        max(len(source) for source in publishers) * 11 + 48,
+    )
+    height = 123 + sum(147 + 114 * len(states) for states in publishers.values())
+    svg = canvas(
+        width,
+        height,
+        "State probabilities and recorded inputs",
+        "Each publisher has its own labeled panel. Equally spaced columns represent ordered ticks or steps, and each probability lane spans zero to one. The input rows show zero-based indices. A dash marks an unavailable index or the initial native step, and an empty column means that publisher has no sample. The tables retain full precision.",
+    )
+    svg.set("style", f"--trajectory-width:{width}px")
+    svg.set("data-layout", "trajectory")
+    label(
+        svg,
+        24,
+        66,
+        f"{axis} order · probability scale from 0 to 1 · input indices start at 0",
+        color=MUTED,
+    )
+    label(svg, 24, 89, "—  Input index unavailable or inapplicable", color=MUTED)
+    positions = {
+        tick: left + (column + 1) * (width - left) / (len(ticks) + 1)
+        for column, tick in enumerate(ticks)
+    }
+    y = 123
+    for source, states in publishers.items():
+        panel = element(svg, "g", data_source=source)
+        element(panel, "title").text = source
+        label(panel, 24, y + 17, source, weight="bold", size=19)
+        for tick, x in positions.items():
+            label(panel, x, y + 45, tick, anchor="middle", weight="bold")
+        for lane, heading in enumerate(("Observation index", "Action index")):
+            center = y + 72 + lane * 28
+            label(panel, 24, center + 4, heading, color=MUTED, size=13)
+            for tick, observation, action in contexts[source]:
+                value = (observation, action)[lane]
+                mark = element(
+                    panel,
+                    "g",
+                    data_input=("observation", "action")[lane],
+                    data_tick=tick,
+                    data_index=value,
+                )
+                label(
+                    mark,
+                    positions[tick],
+                    center + 4,
+                    value if isinstance(value, int) else "—",
+                    anchor="middle",
+                    size=13,
+                )
+        y += 134
+        for state, series in states.items():
+            label(panel, 24, y + 33, state, weight="bold")
+            for probability, guide_y in ((1, y), (0, y + 62)):
+                label(
+                    panel,
+                    left - 12,
+                    guide_y + 4,
+                    probability,
+                    anchor="end",
+                    color=MUTED,
+                    size=12,
+                )
+                element(
+                    panel,
+                    "path",
+                    d=f"M{left} {guide_y} H{width - 24}",
+                    stroke="#80938e",
+                    fill="none",
+                )
+            points = [
+                (positions[tick], y + 62 * (1 - probability))
+                for tick, probability in series
+            ]
+            if len(points) > 1:
+                coords = " ".join(f"{x:.4f},{row_y:.4f}" for x, row_y in points)
+                element(
+                    panel,
+                    "polyline",
+                    points=coords,
+                    data_state=state,
+                    stroke=TEAL,
+                    stroke_width=2,
+                    fill="none",
+                )
+            for (tick, probability), (x, row_y) in zip(series, points, strict=True):
+                mark = element(
+                    panel,
+                    "g",
+                    data_state=state,
+                    data_tick=tick,
+                    data_probability=probability,
+                )
+                element(
+                    mark, "title"
+                ).text = f"{source}, {state}, {axis.lower()} {tick}: {probability}"
+                element(mark, "circle", cx=x, cy=row_y, r=4.5, fill=TEAL)
+                label(
+                    mark,
+                    x,
+                    row_y + 18 if probability > 0.5 else row_y - 9,
+                    f"{probability:.3f}",
+                    anchor="middle",
+                    size=12,
+                )
+            y += 114
+        y += 13
     return svg
 
 

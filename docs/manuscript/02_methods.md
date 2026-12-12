@@ -1,4 +1,4 @@
-# Project versioned records into accessible figures and tables
+# Map versioned records to accessible figures and auditable tables
 
 The topology mode reads the ordered edges of a `gnn-topology/v1` document. A lane connects one declared output port to one declared input port. A text label gives the tick delay and marks the presence of a condition. The participant table also includes participants with no connections. Scientific validation of reducer choice, variable binding and feedback semantics belongs to the router.
 
@@ -6,5 +6,6 @@ The trace mode reads the coordinator's `gnn-run-trace/v1` export. We group deliv
 
 The CLI emits a self-contained HTML page, an SVG, comma-separated tables and a manifest. The manifest records the SHA-256 of the original input bytes and each output artifact. HTML table headings, a textual figure description and data downloads provide parallel reading paths. Selecting a versioned export allows inspection without opening the coordinator database or invoking simulation code.
 
+The belief mode accepts a labeled probability series or a passed native execution receipt. Each version 2 coordinator sample belongs to an explicitly selected publishing port and repeats the model digest and ordered state coordinates. Publishers can report at the same tick. Within each publisher we check the model digest, state order and probability mass within 1e-8 of one. Small multiples share a zero-to-one vertical scale. Separate source panels preserve publisher identity and allow state labels to differ. Aligned input rows give recorded zero-based indices when present. Columns use the ordered observed ticks, and plots label the recorded probability at each point.
 
-A third mode accepts a labeled probability series or a passed native execution receipt. Every sample declares its source model digest and ordered state labels. We reject inconsistent coordinate order, time reversals and probability mass departing from one by more than 1e-8. A small multiple per state uses a common vertical scale, so coordinate identity survives a change in the emitting model. The native receipt contains a single categorical update and supplies positional coordinates. We compare its posterior with the recorded analytic target and recompute its output digest before plotting it.
+The native receipt provides positional state coordinates. A controlled filter supplies the ordered observation indices and one transition action between adjacent posteriors. We display a transition action on the step it enters. We compare recorded posteriors with their analytic targets and recompute the output digest over the posterior sequence and runtime. Execute independently verifies source bytes and the recorded choices.

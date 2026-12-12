@@ -1,0 +1,16 @@
+{
+  "files": {
+    "beliefs.csv": "643a56de3f84a31445458a3585cc6f7c22f8853750e2e0d740ccd4c0c15742de",
+    "figure.svg": "07b048d2ddc21544030ea6f667312c133820c02b2d594f80ef54798005f777c9",
+    "index.html": "5cdbd64166a454d0fa68ba12e9b4a3b4163007686562f975d78adc88f2902c49",
+    "inputs.csv": "d1940b36283e74fa33fb2760509894337cc5427557e3d1a75286a804a43d7b9d"
+  },
+  "generator_version": "2026.12.12",
+  "input_schema": "gnn-execution-receipt/v2",
+  "input_sha256": "dc87668b1c214cd787f86d899d33cc0470a6ff78747b8506d610d2d67abd429b",
+  "rows": {
+    "beliefs": 4,
+    "inputs": 2
+  },
+  "schema": "gnn-visual-report/v1"
+}
