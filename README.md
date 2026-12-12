@@ -2,6 +2,24 @@
 
 Render a Generalized Notation Notation routing topology, an exported coordinator trace, or an explicitly disclosed belief trajectory on Linux. Each report includes an offline HTML page, an accessible SVG, CSV tables and a manifest. The renderer has no runtime dependencies and supports Python 3.14 and 3.15. A browser can open the generated report directly from disk.
 
+## Install a release
+
+Use Python 3.14 or 3.15 on Linux and an authenticated GitHub CLI with access
+to [the repository releases](https://github.com/ActiveInferenceInstitute/gnn-viz/releases).
+These commands select the latest published release. You can set the tag to
+any published release listed for the repository. The checkout instructions
+below are available before the first release.
+
+```sh
+repo=ActiveInferenceInstitute/gnn-viz
+tag="$(gh release view --repo "$repo" --json tagName --jq .tagName)"
+downloads="$(mktemp -d)"
+gh release download "$tag" --repo "$repo" --pattern 'gnn_viz-*-py3-none-any.whl' --dir "$downloads"
+uv tool install --python 3.14 --no-index "$downloads"/gnn_viz-*-py3-none-any.whl
+```
+
+## Run the examples from a checkout
+
 ```sh
 uv venv --python 3.14 .venv
 uv pip install --python .venv/bin/python .
@@ -16,3 +34,5 @@ Open `index.html` in each output directory. The routed beacon fixture contains f
 For verified coordinator runs, export only explicitly selected belief ports. Separate panels retain each publisher's state coordinates, and the input table shows zero-based observation and action indices when disclosed. For native controlled filtering, the action column identifies the transition into each step. [Export walkthrough](docs/usage.md)
 
 [Documentation](docs/README.md) · [Methods manuscript](docs/manuscript/README.md) · [Fixture provenance](examples/README.md) · [Citation](CITATION.cff) · [License](LICENSE)
+
+[Contributing](https://github.com/ActiveInferenceInstitute/.github/blob/main/CONTRIBUTING.md) · [Security policy](https://github.com/ActiveInferenceInstitute/.github/blob/main/SECURITY.md)
