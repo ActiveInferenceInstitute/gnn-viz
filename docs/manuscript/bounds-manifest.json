@@ -1,0 +1,14 @@
+{
+  "files": {
+    "bounds.csv": "28af93c68fe70afb787ab4bf8409661cb1053500e777c3f1fbae9f3b30297f0d",
+    "figures/bounds.svg": "752a1913ad69f55f91a4a19e89465fa390b5f21e04508334cb537f69cce833f0"
+  },
+  "first_observation": 0,
+  "first_tie": 0.09028887004,
+  "loss_per_erasure": 0.282406593536,
+  "model_sha256": "13c0d2f16084d08b9e276487689a9e0834d07305d6f1bf16050e5ef39ba34970",
+  "reading_zero_given_erasure": 0.473240815728,
+  "schema": "gnn-viz-information-bounds/v1",
+  "state_one_given_erasure": 0.592303876636,
+  "unit": "nat"
+}
