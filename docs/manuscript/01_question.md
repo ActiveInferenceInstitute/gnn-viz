@@ -1,4 +1,4 @@
-# Which claims can a reader recover from routes, deliveries and disclosed beliefs?
+# What can a reader recover from the records?
 
 Generalized Notation Notation model instances can exchange messages through typed ports. A topology permits particular exchanges, while the coordinator may commit fewer or more delivery records over the course of a run. Our question is how to let a reader answer both “where can this port send a message?” and “which target received a message at which tick?” using the retained records.
 

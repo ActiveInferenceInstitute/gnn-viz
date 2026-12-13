@@ -18,3 +18,20 @@ evidence:
   - docs/manuscript/controlled-pair.csv
   - scripts/compare_controlled.py
   - scripts/refresh_figures.py
+  - scripts/plates.py
+  - tests/test_plates.py
+front_matter:
+  - image: figures/cover.svg
+    alt: Four bright discs show the three successive delivery counts of one, two and one in the beacon trace.
+  - image: figures/routes.svg
+    heading: Reading the declared routes
+    alt: The station weights outdoor readings by three and indoor readings by one after relabeling the indoor coordinates.
+  - image: figures/deliveries.svg
+    heading: Counting the recorded deliveries
+    alt: At tick one the relay receives an observation and a prior through separate ports for one adapter call.
+  - image: figures/publishers.svg
+    heading: Identifying each belief publisher
+    alt: The relay reports eight ninths for ringing at tick one. The beacon reports the same value at tick two.
+  - image: figures/contrast.svg
+    heading: Comparing the retained actions
+    alt: After identical readings the state one probability differs by 20.57 percentage points across actions.
