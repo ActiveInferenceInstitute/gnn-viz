@@ -16,6 +16,8 @@ A verified, explicitly port-selected export gives six state probabilities over t
 
 The independent one-step PyMDP receipt records approximately 0.8 and 0.2 at state indices zero and one. It supplies no semantic state names or temporal history. The viewer reports a single sample with those exact numeric coordinates and preserves the full floating-point values in the CSV.
 
-In the controlled-filter experiment, both PyMDP receipts use observations 0 and 2. The second state's probability starts at 1/3. After action 0 it reaches approximately 0.718. After action 1 it reaches approximately 0.924. The action 1 figure places the action alongside observation index 2 at the step that produces the changed posterior. Its initial action cell is marked `No transition` in the input table.
+## The same observations after two different actions
 
-![Native controlled filtering with observation 0 at the first step, then action 1 and observation 2 at the second step. The second state's posterior rises from 0.333 to 0.924.](figures/native-controlled.svg)
+Both retained PyMDP receipts condition on observation 0, apply one transition, and condition on observation 2. They agree on the initial posterior. State index 1 starts at probability 1/3. At the second observation its analytic probability is 28/39 under action 0 and 133/144 under action 1. Subtracting the first target from the second gives **133/144 − 28/39 = 385/1872**, or approximately **20.57 percentage points**. The difference between the recorded floating-point values is 0.20566239316239332.
+
+![State index 1 starts at 1/3 in each panel. Given the same observations, it ends at 28/39 on the left under action 0 and 133/144 on the right under action 1. The shared scale runs from zero to one.](figures/controlled-pair.svg)
