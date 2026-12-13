@@ -12,7 +12,7 @@ Each report identifies its inputs and outputs. [Topology](topology-manifest.json
 
 ## Render the paper
 
-Point `CORE` to [Generalized Notation Notation at bd29707](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/bd2970717996472c6441e9820c46907179e57af1) and `TEMPLATE_ROOT` to [docxology/template at c8f4a97](https://github.com/docxology/template/tree/c8f4a979978f103d7ab4631b6fc8a38dee36a34f). Follow the [native build guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/bd2970717996472c6441e9820c46907179e57af1/docs/development/research_papers.md#native-pdf-and-offline-html) for Pandoc, pandoc-crossref, XeLaTeX, BibTeX, librsvg, Poppler and the locked template environment. Use absolute paths and run from this repository’s root.
+Point `CORE` to [Generalized Notation Notation at b9a379e](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/b9a379eb526d9c664fd0b572856c56b9de8c96e8) and `TEMPLATE_ROOT` to [docxology/template at c8f4a97](https://github.com/docxology/template/tree/c8f4a979978f103d7ab4631b6fc8a38dee36a34f). Follow the [native build guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/b9a379eb526d9c664fd0b572856c56b9de8c96e8/docs/development/research_papers.md#native-pdf-and-offline-html) for Pandoc, pandoc-crossref, XeLaTeX, BibTeX, librsvg, Poppler and the locked template environment. Use absolute paths and run from this repository’s root.
 
 ```sh
 export TEMPLATE_ROOT
