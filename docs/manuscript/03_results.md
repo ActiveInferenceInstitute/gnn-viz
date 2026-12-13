@@ -21,3 +21,17 @@ The independent one-step PyMDP receipt records approximately 0.8 and 0.2 at stat
 Both retained PyMDP receipts condition on observation 0, apply one transition, and condition on observation 2. They agree on the initial posterior. State index 1 starts at probability 1/3. At the second observation its analytic probability is 28/39 under action 0 and 133/144 under action 1. Subtracting the first target from the second gives **133/144 − 28/39 = 385/1872**, or approximately **20.57 percentage points**. The difference between the recorded floating-point values is 0.20566239316239332.
 
 ![State index 1 starts at 1/3 in each panel. Given the same observations, it ends at 28/39 on the left under action 0 and 133/144 on the right under action 1. The shared scale runs from zero to one.](figures/controlled-pair.svg)
+
+## Why the same erasure rate can reverse the preferred action
+
+With reliable delivery, actions zero and one convey 0.188123 and 0.213621 nats about the next state. Independent loss multiplies the second gain by $1-e$. Indeed, the loss indicator is independent of the state, and conditioning on that indicator leaves either the original reading or a constant. The two actions exchange rank at
+
+$$
+e_* = 1 - I_0(S;Y)/I_1(S;Y) \simeq 0.119361.
+$$
+
+Under selective loss the reading is recoverable. Every erasure means reading two. Given that reading, learning whether it was erased contributes no further state information. Thus $I_1(S;R)=I_1(S;Y)$ throughout the feasible interval. Recording the erasure indicator is essential to this conclusion.
+
+![Expected information about the state after each action. The reliable control is the dashed reference. Independent erasures reduce information and cross the reference at 11.94 percent loss. Erasing only reading two preserves its identity throughout the feasible range.](figures/erasure.svg)
+
+At 25 percent loss the two channels have the same marginal probability of an erasure. After an erasure, however, state one has probability $19/30$ under independent loss and $133/144$ under selective loss. Their respective gains are **0.160216** and **0.213621** nats. The lower expected free energy therefore belongs to action zero in the first case and action one in the second. This difference cannot be inferred from a count of successful deliveries.

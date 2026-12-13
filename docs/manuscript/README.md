@@ -2,6 +2,8 @@
 
 [Graphical abstracts](../graphical-abstracts.md) · [Abstract](00_abstract.md) · [Question](01_question.md) · [Methods](02_methods.md) · [Results](03_results.md) · [Limitations](04_limitations.md)
 
+[How can equal delivery rates imply opposite choices?](../verification.md#reproduce-a-decision-from-the-reporting-channel) Compare an independent outage with a reporting rule that conceals just one reading.
+
 ## Reproduce the illustrated evidence
 
 Check the [source fixtures](../../examples/README.md) and [verification procedure](../verification.md) before rendering. Run `PYTHONPATH=src python3 scripts/refresh_figures.py` with Python 3.14 or 3.15 from the repository root. The script checks the five opening images and the retained report artifacts without contacting a live coordinator or backend.

@@ -1,0 +1,11 @@
+{
+  "files": {
+    "erasure.csv": "2571b5992c39e316fba834413017b23b5fd9df99a6ef28cd179dd855b31e2d8e",
+    "figures/erasure.svg": "327926ab9794a112f4c93b3e9022148d60314e6a784853b8be703725c1821991"
+  },
+  "first_observation": 0,
+  "model_sha256": "13c0d2f16084d08b9e276487689a9e0834d07305d6f1bf16050e5ef39ba34970",
+  "schema": "gnn-viz-erasure/v1",
+  "switch": 0.119361461384,
+  "unit": "nat"
+}

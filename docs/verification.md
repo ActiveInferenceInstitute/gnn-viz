@@ -21,3 +21,22 @@ The [model calculation](https://github.com/ActiveInferenceInstitute/gnn-models/b
 ## Audit the print figures
 
 The [illustrated guide](graphical-abstracts.md) maps each printed claim to a fixture and names the two distinct beacon runs. Use the [template build](manuscript/README.md#render-the-paper) after the figure and test checks. The report generator still runs independently of the manuscript tools.
+
+## Reproduce a decision from the reporting channel
+
+The [controlled instrument](https://github.com/ActiveInferenceInstitute/gnn-models/blob/877efa8a54d7505b6e40d314e51fb50545ce92cc/src/gnn_models/data/controlled/controlled_observation.gnn.md)
+defines the likelihood, transition tensor and initial state probabilities used in
+[the calculation](../scripts/erasure.py). The likelihood and transition entries are
+integer tenths. The transition axes are next state, previous state and control. Verify
+the source hash against [the manifest](manuscript/erasure-manifest.json) and both
+retained receipts before changing the numbers.
+
+Run `PYTHONPATH=src python3 scripts/refresh_figures.py` and
+`PYTHONPATH=src python3 -m unittest discover -s tests -p test_erasure.py`.
+The first checks all manuscript artifacts. The second recomputes the expected
+posterior divergence for every point and checks the [49 data rows](manuscript/erasure.csv)
+and all 147 plotted coordinates in the [figure](manuscript/figures/erasure.svg).
+The erasure column is a probability. The other columns are mutual information
+in nats. The fixed column refers to action zero. The independent and selective
+columns refer to action one. A recorded erasure represents a scheduled attempt.
+An absent row in a coordinator export does not supply this evidence.
