@@ -2,6 +2,8 @@
 
 Render a Generalized Notation Notation routing topology, an exported coordinator trace, or an explicitly disclosed belief trajectory on Linux. Each report includes an offline HTML page, an accessible SVG, CSV tables and a manifest. The renderer has no runtime dependencies and supports Python 3.14 and 3.15. A browser can open the generated report directly from disk.
 
+[How can equal delivery rates imply opposite choices?](docs/verification.md#reproduce-a-decision-from-the-reporting-channel) Compare an independent outage with a reporting rule that conceals just one reading.
+
 ## Install a release
 
 Use Python 3.14 or 3.15 on Linux and an authenticated GitHub CLI with access

@@ -2,6 +2,8 @@
 
 [Graphical abstracts](../graphical-abstracts.md) · [Abstract](00_abstract.md) · [Question](01_question.md) · [Methods](02_methods.md) · [Results](03_results.md) · [Limitations](04_limitations.md)
 
+[How can equal delivery rates imply opposite choices?](../verification.md#reproduce-a-decision-from-the-reporting-channel) Compare an independent outage with a reporting rule that conceals just one reading.
+
 ## Reproduce the illustrated evidence
 
 Check the [source fixtures](../../examples/README.md) and [verification procedure](../verification.md) before rendering. Run `PYTHONPATH=src python3 scripts/refresh_figures.py` with Python 3.14 or 3.15 from the repository root. The script checks the five opening images and the retained report artifacts without contacting a live coordinator or backend.
@@ -10,7 +12,7 @@ Each report identifies its inputs and outputs. [Topology](topology-manifest.json
 
 ## Render the paper
 
-Point `CORE` to [Generalized Notation Notation at bd29707](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/bd2970717996472c6441e9820c46907179e57af1) and `TEMPLATE_ROOT` to [docxology/template at c8f4a97](https://github.com/docxology/template/tree/c8f4a979978f103d7ab4631b6fc8a38dee36a34f). Follow the [native build guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/bd2970717996472c6441e9820c46907179e57af1/docs/development/research_papers.md#native-pdf-and-offline-html) for Pandoc, pandoc-crossref, XeLaTeX, BibTeX, librsvg, Poppler and the locked template environment. Use absolute paths and run from this repository’s root.
+Point `CORE` to [Generalized Notation Notation at b9a379e](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/b9a379eb526d9c664fd0b572856c56b9de8c96e8) and `TEMPLATE_ROOT` to [docxology/template at c8f4a97](https://github.com/docxology/template/tree/c8f4a979978f103d7ab4631b6fc8a38dee36a34f). Follow the [native build guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/b9a379eb526d9c664fd0b572856c56b9de8c96e8/docs/development/research_papers.md#native-pdf-and-offline-html) for Pandoc, pandoc-crossref, XeLaTeX, BibTeX, librsvg, Poppler and the locked template environment. Use absolute paths and run from this repository’s root.
 
 ```sh
 export TEMPLATE_ROOT
@@ -21,3 +23,31 @@ export GNN_PAPER_TOOL="$CORE/scripts/research_paper.py"
 ```
 
 The source check verifies captioned images and citations. The build creates `paper.pdf`, a self-contained `index.html` and `manifest.json` under `build/paper`. Inspect physical pages 1–5 for the cover and four individual figures in [configuration order](config.yaml). The contents should follow on page 6. Check the body, references and output hashes as well. The template uses static images in the PDF. The HTML embeds scalable SVGs and their descriptions.
+
+## Check the public guides and the printed and offline editions together
+
+Use the Institute's [paired guide checker](https://github.com/ActiveInferenceInstitute/.github/blob/d7961a3a59fc532119bb88c8b34da16d69f49fd4/scripts/check_document_links.py)
+from a separate checkout of `ActiveInferenceInstitute/.github` at the indicated revision.
+Set `STANDARD` to its absolute path. First run the paper commands above from the
+committed source. The following commands keep the guide check in the standard's
+own environment. The viewer still runs independently.
+
+```sh
+set -eu
+test "$(git -C "$STANDARD" rev-parse HEAD)" = d7961a3a59fc532119bb88c8b34da16d69f49fd4
+uv run --project "$STANDARD" --frozen python "$STANDARD/scripts/check_document_links.py" \
+  --repo "$PWD" --commit "$(git rev-parse HEAD)" --stage "$PWD/build/paper" \
+  --renderer "research_paper.py build" --paired-guide README.md \
+  --paired-guide docs/verification.md --paired-guide docs/manuscript/README.md \
+  index.html >build/paper-links.json
+python3 scripts/verify_edition.py build/paper build/paper-links.json
+```
+
+A staged page can have zero local paths because every SVG is embedded.
+The [edition verifier](../../scripts/verify_edition.py) therefore checks
+the staged HTML digest, fragment destinations, nonempty alternative text,
+embedded SVG bytes in reading order, both output digests and every declared
+input at the same Git commit. It expects this paper's one-line Markdown
+figure syntax. It excludes remote link availability and visual review of the
+PDF. The [offline tests](../../tests/test_edition.py) exercise missing guide
+targets, mixed revisions, broken anchors and changed images.
