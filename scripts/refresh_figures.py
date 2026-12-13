@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 
 from compare_controlled import comparison
+from plates import plates
 
 from gnn_viz.cli import render
 
@@ -46,6 +47,7 @@ def main():
         ROOT / "examples/native-controlled-action-0.json",
         ROOT / "examples/native-controlled-action-1.json",
     )
+    artifacts.update(plates(ROOT / "examples", artifacts["controlled-pair.csv"]))
     with tempfile.TemporaryDirectory() as tmp:
         for kind, source, figure, manifest in cases:
             report = Path(tmp) / Path(source).stem
