@@ -16,4 +16,8 @@ Use `PYTHONPATH=src python scripts/refresh_figures.py` for an exact comparison o
 
 Run `PYTHONPATH=src python scripts/refresh_figures.py` from the checkout to check the [paired figure](manuscript/figures/controlled-pair.svg), [CSV](manuscript/controlled-pair.csv) and [two-input manifest](manuscript/controlled-pair-manifest.json). The [comparison](../scripts/compare_controlled.py) is specific to the two retained files. It checks their identities and common inputs before drawing either panel. Use `--write` only to regenerate the manuscript artifacts after reviewing an intentional change.
 
-The [model calculation](https://github.com/ActiveInferenceInstitute/gnn-models/blob/1d41333c2e19cd9c98ec7887d30edbd5f2dca6f7/docs/manuscript/03_results.md) gives the rational targets. The plotted points use the recorded floating-point values. Regenerating this comparison requires no native execution.
+The [model calculation](https://github.com/ActiveInferenceInstitute/gnn-models/blob/877efa8a54d7505b6e40d314e51fb50545ce92cc/docs/manuscript/03_results.md) gives the rational targets. The plotted points use the recorded floating-point values. Regenerating this comparison requires no native execution.
+
+## Audit the print figures
+
+The [illustrated guide](graphical-abstracts.md) maps each printed claim to a fixture and names the two distinct beacon runs. Use the [template build](manuscript/README.md#render-the-paper) after the figure and test checks. The report generator still runs independently of the manuscript tools.
