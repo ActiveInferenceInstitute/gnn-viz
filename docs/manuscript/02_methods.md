@@ -2,6 +2,8 @@
 
 The topology mode reads the ordered edges of a `gnn-topology/v1` document. A lane connects one declared output port to one declared input port. A text label gives the tick delay and marks the presence of a condition. The participant table also includes participants with no connections. Scientific validation of reducer choice, variable binding and feedback semantics belongs to the router.
 
+In the thermometer declaration, the outdoor source uses the station’s cold, warm order. The indoor source reports warm, cold. The second route declares a relabeling transform. We draw one lane per route in the report and expand each lane into its two label correspondences in the graphical abstract. The receiver declares mixture weights of three for outdoor and one for indoor. These values describe a rule for combining messages. The topology alone supplies no input probabilities.
+
 The trace mode reads the coordinator's `gnn-run-trace/v1` export. We group deliveries by the pair (receiving port, logical tick) and count the IDs in each group. Columns use the ordered observed tick values. Position supplies a common axis for examining relative order [@cleveland1984]. Printed numerals give exact counts. Calls and journal events occupy separate tables because several deliveries may contribute to one call. All contributors to a reduced delivery appear in its source list.
 
 The CLI emits a self-contained HTML page, an SVG, comma-separated tables and a manifest. The manifest records the SHA-256 of the original input bytes and each output artifact. HTML table headings, a textual figure description and data downloads provide parallel reading paths. Selecting a versioned export allows inspection without opening the coordinator database or invoking simulation code.

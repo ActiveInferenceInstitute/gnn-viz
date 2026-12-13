@@ -1,0 +1,118 @@
+"""Recover the plotted coordinates from the paper figures and retained sources."""
+
+import collections
+import csv
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from xml.etree import ElementTree as ET
+
+from scripts.compare_controlled import comparison
+from scripts.plates import plates
+
+ROOT = Path(__file__).resolve().parents[1]
+EXAMPLES = ROOT / "examples"
+PAPER = ROOT / "docs/manuscript"
+
+
+def fixture(name):
+    return json.loads((EXAMPLES / f"{name}.json").read_bytes())
+
+
+class PrintFigures(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        pair = comparison(
+            *(EXAMPLES / f"native-controlled-action-{i}.json" for i in range(2))
+        )
+        cls.csv = pair["controlled-pair.csv"]
+        cls.art = plates(EXAMPLES, cls.csv)
+
+    def marks(self, name, key):
+        return ET.fromstring(self.art[f"figures/{name}.svg"]).findall(
+            f".//*[@data-{key}]"
+        )
+
+    def test_retained_bytes_and_front_matter_order(self):
+        config = (PAPER / "config.yaml").read_text()
+        order = [line.split()[-1] for line in config.splitlines() if "- image:" in line]
+        self.assertEqual(order, list(self.art))
+        self.assertEqual(len(set(self.art.values())), 5)
+        for path, data in self.art.items():
+            self.assertEqual((PAPER / path).read_bytes(), data)
+
+    def test_reject_missing_or_changed_fixture(self):
+        with tempfile.TemporaryDirectory() as folder:
+            example = Path(folder) / "thermometers.json"
+            with self.assertRaises(FileNotFoundError):
+                plates(Path(folder), self.csv)
+            source = fixture("thermometers")
+            source["routes"][1].pop("transform")
+            example.write_text(json.dumps(source))
+            with self.assertRaisesRegex(
+                ValueError, "changed print fixture thermometers"
+            ):
+                plates(Path(folder), self.csv)
+
+    def test_route_label_coordinates(self):
+        doc = fixture("thermometers")
+        axes = {
+            part["id"] + ".belief": part["ports"]["belief"]["labels"]
+            for part in doc["participants"]
+        }
+        lanes = self.marks("routes", "state")
+        self.assertEqual(len(lanes), 4)
+        for i, route in enumerate(doc["routes"]):
+            for j, mark in enumerate(lanes[2 * i : 2 * i + 2]):
+                self.assertEqual(mark.get("data-from"), route["from"])
+                self.assertEqual(mark.get("data-to"), route["to"])
+                label = axes[route["from"]][j]
+                self.assertEqual(mark.get("data-state"), label)
+                target = axes[route["to"]].index(label)
+                tokens = mark.get("d").split()
+                self.assertEqual(int(tokens[2]), 364 + 235 * i + 60 * j)
+                self.assertEqual(int(tokens[-1]), 364 + 235 * i + 60 * target)
+
+    def test_port_tick_cells_and_cover(self):
+        deliveries = fixture("beacon-trace")["deliveries"]
+        counts = collections.Counter((d["target"], d["tick"]) for d in deliveries)
+        dots = self.marks("cover", "delivery")
+        self.assertEqual(
+            [int(m.get("data-delivery")) for m in dots],
+            sorted(d["tick"] for d in deliveries),
+        )
+        cells = self.marks("deliveries", "count")
+        self.assertEqual(len(cells), 12)
+        for mark in cells:
+            tick = int(mark.get("data-tick"))
+            self.assertEqual(int(mark.get("cx")), 433 + 163 * tick)
+            self.assertEqual(
+                int(mark.get("data-count")), counts[mark.get("data-port"), tick]
+            )
+
+    def test_publisher_and_trial_widths_match_recorded_data(self):
+        selected = fixture("beacon-selected-beliefs")
+        trace = fixture("beacon-trace")
+        for field in ("journal_sha256", "workflow_sha256"):
+            self.assertNotEqual(
+                selected["provenance"][field].removeprefix("sha256:"), trace[field]
+            )
+        bars = self.marks("publishers", "probability")
+        self.assertEqual(len(bars), 6)
+        for m in bars:
+            sample = selected["samples"][int(m.get("data-tick"))]
+            self.assertEqual(m.get("data-publisher"), sample["source"])
+            p = sample["probabilities"][sample["labels"].index(m.get("data-label"))]
+            self.assertEqual(float(m.get("width")), 810 * p)
+        for m, row in zip(
+            self.marks("contrast", "action"),
+            csv.DictReader(self.csv.decode().splitlines()),
+            strict=True,
+        ):
+            a, step = int(row["Trial action"]), int(row["Step"])
+            p = fixture(f"native-controlled-action-{a}")["posteriors"][step][1]
+            self.assertEqual(p, float(row["Probability"]))
+            self.assertEqual(m.get("data-action"), str(a))
+            self.assertEqual(m.get("data-step"), str(step))
+            self.assertEqual(float(m.get("width")), 600 * p)

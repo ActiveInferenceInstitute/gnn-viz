@@ -1,14 +1,23 @@
 # Offline visual inspection of GNN routes, deliveries and belief trajectories
 
-Read the [abstract](00_abstract.md), [research question](01_question.md), [visual encoding](02_methods.md), [measurements](03_results.md) and [limitations](04_limitations.md). The [fixture provenance](../../examples/README.md) and [verification guide](../verification.md) describe how to regenerate the data and figures.
+[Graphical abstracts](../graphical-abstracts.md) · [Abstract](00_abstract.md) · [Question](01_question.md) · [Methods](02_methods.md) · [Results](03_results.md) · [Limitations](04_limitations.md)
 
-Set `CORE` to the core GNN checkout containing the Linux paper tools. Run from this repository's root.
+## Reproduce the illustrated evidence
+
+Check the [source fixtures](../../examples/README.md) and [verification procedure](../verification.md) before rendering. Run `PYTHONPATH=src python3 scripts/refresh_figures.py` with Python 3.14 or 3.15 from the repository root. The script checks the five opening images and the retained report artifacts without contacting a live coordinator or backend.
+
+Each report identifies its inputs and outputs. [Topology](topology-manifest.json) · [Trace](beacon-manifest.json) · [Original beliefs](beliefs-manifest.json) · [Selected beliefs](selected-beliefs-manifest.json) · [Native filter](controlled-beliefs-manifest.json) · [Paired inputs](controlled-pair-manifest.json) · [Paired probabilities](controlled-pair.csv)
+
+## Render the paper
+
+Point `CORE` to [Generalized Notation Notation at bd29707](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/bd2970717996472c6441e9820c46907179e57af1) and `TEMPLATE_ROOT` to [docxology/template at c8f4a97](https://github.com/docxology/template/tree/c8f4a979978f103d7ab4631b6fc8a38dee36a34f). Follow the [native build guide](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/bd2970717996472c6441e9820c46907179e57af1/docs/development/research_papers.md#native-pdf-and-offline-html) for Pandoc, pandoc-crossref, XeLaTeX, BibTeX, librsvg, Poppler and the locked template environment. Use absolute paths and run from this repository’s root.
 
 ```sh
-python "$CORE/scripts/research_paper.py" check --repo .
-python "$CORE/scripts/research_paper.py" build --repo . --out build/paper
+export TEMPLATE_ROOT
+export PAPER_PYTHON="$TEMPLATE_ROOT/.venv/bin/python"
+export GNN_PAPER_TOOL="$CORE/scripts/research_paper.py"
+"$PAPER_PYTHON" "$GNN_PAPER_TOOL" check --repo .
+"$PAPER_PYTHON" "$GNN_PAPER_TOOL" build --repo . --out build/paper
 ```
 
-The paper build emits PDF, offline HTML and a digest manifest. Each report has its own artifact manifest. [Topology](topology-manifest.json) · [Beacon trace](beacon-manifest.json) · [Original belief series](beliefs-manifest.json) · [Selected belief series](selected-beliefs-manifest.json) · [Native controlled filter](controlled-beliefs-manifest.json)
-
-[Compare the two actions](figures/controlled-pair.svg) · [Inspect the four recorded probabilities](controlled-pair.csv) · [Verify the paired inputs and outputs](controlled-pair-manifest.json)
+The source check verifies captioned images and citations. The build creates `paper.pdf`, a self-contained `index.html` and `manifest.json` under `build/paper`. Inspect physical pages 1–5 for the cover and four individual figures in [configuration order](config.yaml). The contents should follow on page 6. Check the body, references and output hashes as well. The template uses static images in the PDF. The HTML embeds scalable SVGs and their descriptions.

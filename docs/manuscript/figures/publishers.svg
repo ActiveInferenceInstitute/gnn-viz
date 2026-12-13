@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" role="img" font-family="sans-serif" viewBox="0 0 900 960" width="900" height="960">
+  <title>Separate publisher samples</title>
+  <desc>Ringing mass is four fifths, eight ninths and eight ninths.</desc>
+  <rect x="0" y="0" width="900" height="960" fill="#faf6ef" />
+  <text x="44" y="57" fill="#5531a2" font-size="20" text-anchor="start" font-weight="bold">SELECTED PORTS</text>
+  <text x="856" y="57" fill="#191735" font-size="20" text-anchor="end" font-weight="normal">gnn-belief-series/v2</text>
+  <line x1="44" y1="83" x2="856" y2="83" stroke="#cdc9d6" stroke-width="2" />
+  <text x="44" y="153" fill="#191735" font-size="46" text-anchor="start" font-weight="bold">Who reported ringing?</text>
+  <text x="44" y="210" fill="#191735" font-size="26" text-anchor="start" font-weight="normal">A separate export from another beacon run</text>
+  <text x="44" y="303" fill="#191735" font-size="26" text-anchor="start" font-weight="bold">Tick 0    beacon.belief</text>
+  <text x="856" y="303" fill="#5531a2" font-size="24" text-anchor="end" font-weight="normal">Observation 1</text>
+  <rect x="45" y="330" width="162.0" height="81" fill="#155579" data-tick="0" data-publisher="beacon.belief" data-label="quiet" data-probability="0.2" />
+  <text x="126.0" y="380" fill="#faf6ef" font-size="26" text-anchor="middle" font-weight="bold">1/5</text>
+  <rect x="207.0" y="330" width="648.0" height="81" fill="#aa351c" data-tick="0" data-publisher="beacon.belief" data-label="ringing" data-probability="0.8" />
+  <text x="531.0" y="380" fill="#faf6ef" font-size="26" text-anchor="middle" font-weight="bold">4/5</text>
+  <text x="44" y="491" fill="#191735" font-size="26" text-anchor="start" font-weight="bold">Tick 1    relay.belief</text>
+  <text x="856" y="491" fill="#5531a2" font-size="24" text-anchor="end" font-weight="normal">Observation 1</text>
+  <rect x="45" y="518" width="90.0" height="81" fill="#155579" data-tick="1" data-publisher="relay.belief" data-label="quiet" data-probability="0.1111111111111111" />
+  <text x="90.0" y="568" fill="#faf6ef" font-size="26" text-anchor="middle" font-weight="bold">1/9</text>
+  <rect x="135.0" y="518" width="720.0" height="81" fill="#aa351c" data-tick="1" data-publisher="relay.belief" data-label="ringing" data-probability="0.8888888888888888" />
+  <text x="495.0" y="568" fill="#faf6ef" font-size="26" text-anchor="middle" font-weight="bold">8/9</text>
+  <text x="44" y="679" fill="#191735" font-size="26" text-anchor="start" font-weight="bold">Tick 2    beacon.belief</text>
+  <text x="856" y="679" fill="#5531a2" font-size="24" text-anchor="end" font-weight="normal">No observation recorded</text>
+  <rect x="45" y="706" width="90.0" height="81" fill="#155579" data-tick="2" data-publisher="beacon.belief" data-label="quiet" data-probability="0.1111111111111111" />
+  <text x="90.0" y="756" fill="#faf6ef" font-size="26" text-anchor="middle" font-weight="bold">1/9</text>
+  <rect x="135.0" y="706" width="720.0" height="81" fill="#aa351c" data-tick="2" data-publisher="beacon.belief" data-label="ringing" data-probability="0.8888888888888888" />
+  <text x="495.0" y="756" fill="#faf6ef" font-size="26" text-anchor="middle" font-weight="bold">8/9</text>
+  <rect x="238" y="850" width="33" height="33" fill="#155579" />
+  <text x="289" y="876" fill="#155579" font-size="27" text-anchor="start" font-weight="bold">Quiet</text>
+  <rect x="464" y="850" width="33" height="33" fill="#aa351c" />
+  <text x="515" y="876" fill="#aa351c" font-size="27" text-anchor="start" font-weight="bold">Ringing</text>
+</svg>
