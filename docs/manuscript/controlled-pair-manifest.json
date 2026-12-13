@@ -1,0 +1,16 @@
+{
+  "contrast": "action 1 minus action 0 at step 1",
+  "files": {
+    "controlled-pair.csv": "6fed5efb05679caae35e84de8be89e40ea8b95476a98e8976ef78e348b6e4c08",
+    "figures/controlled-pair.svg": "75e1f3085ff689d3c5d61b4784e09b1a7b3a29b8ae9735bf4fcae4c709b2da37"
+  },
+  "generator_version": "2026.12.12",
+  "inputs": {
+    "native-controlled-action-0.json": "aa642b684b3b99805bc6f9c01ff9ffb3e7dc7fbb7dbc05b97f8532a8d55ee180",
+    "native-controlled-action-1.json": "dc87668b1c214cd787f86d899d33cc0470a6ff78747b8506d610d2d67abd429b"
+  },
+  "recorded_difference": 0.20566239316239332,
+  "reference_difference": "385/1872",
+  "schema": "gnn-viz-controlled-pair/v1",
+  "state": "state[1]"
+}
