@@ -7,3 +7,5 @@ The producing coordinator verifies the journal before export. Opaque evidence id
 The separate series discloses selected port outputs with their state labels, ticks and model digests. Connecting points shows their order and supplies no probability estimate between observed ticks. Matching label strings across models depend on the modelers' choice of interpretation.
 
 The paired comparison uses two retained receipts for one model and one observation sequence. We did not rerun PyMDP. The posterior gap does not measure a causal effect, reward or utility. Verifying which actions the producer ran requires the source model and execution plan.
+
+The channel comparison assumes the reader knows that an attempt occurred and knows the reporting mechanism. An empty trace cell supplies neither fact. The erasure marks are synthetic outcomes of an explicitly defined channel. No attempt failure rates were estimated from the beacon journal. The prospective score uses the stated preference and exact recognition conventions. It does not measure a variational bound on the logged trials or a generalised free energy objective.
