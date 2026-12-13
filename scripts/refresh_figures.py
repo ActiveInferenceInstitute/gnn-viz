@@ -4,6 +4,8 @@ import argparse
 import tempfile
 from pathlib import Path
 
+from compare_controlled import comparison
+
 from gnn_viz.cli import render
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,20 +41,26 @@ def main():
         ("trace", "beacon-trace.json", "beacon-trace.svg", "beacon-manifest.json"),
         ("topology", "thermometers.json", "thermometers.svg", "topology-manifest.json"),
     )
+    paper = ROOT / "docs/manuscript"
+    artifacts = comparison(
+        ROOT / "examples/native-controlled-action-0.json",
+        ROOT / "examples/native-controlled-action-1.json",
+    )
     with tempfile.TemporaryDirectory() as tmp:
         for kind, source, figure, manifest in cases:
             report = Path(tmp) / Path(source).stem
             render(kind, ROOT / "examples" / source, report)
-            paper = ROOT / "docs/manuscript"
             for generated, retained in [
                 (report / "figure.svg", paper / "figures" / figure),
                 (report / "manifest.json", paper / manifest),
             ]:
-                data = generated.read_bytes()
-                if args.write:
-                    retained.write_bytes(data)
-                elif retained.read_bytes() != data:
-                    raise SystemExit(f"stale paper artifact: {retained.name}")
+                artifacts[str(retained.relative_to(paper))] = generated.read_bytes()
+    for name, data in artifacts.items():
+        retained = paper / name
+        if args.write:
+            retained.write_bytes(data)
+        elif retained.read_bytes() != data:
+            raise SystemExit(f"stale paper artifact: {name}")
 
 
 if __name__ == "__main__":

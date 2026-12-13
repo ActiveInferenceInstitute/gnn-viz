@@ -33,6 +33,8 @@ Open `index.html` in each output directory. The routed beacon fixture contains f
 
 For verified coordinator runs, export only explicitly selected belief ports. Separate panels retain each publisher's state coordinates, and the input table shows zero-based observation and action indices when disclosed. For native controlled filtering, the action column identifies the transition into each step. [Export walkthrough](docs/usage.md)
 
+[Compare both actions under the same observations](docs/verification.md#compare-the-retained-controlled-trials)
+
 [Documentation](docs/README.md) · [Methods manuscript](docs/manuscript/README.md) · [Fixture provenance](examples/README.md) · [Citation](CITATION.cff) · [License](LICENSE)
 
 [Contributing](https://github.com/ActiveInferenceInstitute/.github/blob/main/CONTRIBUTING.md) · [Security policy](https://github.com/ActiveInferenceInstitute/.github/blob/main/SECURITY.md)
