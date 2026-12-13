@@ -2,38 +2,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" role="img" font-family="sans-serif" viewBox="0 0 900 960" width="900" height="960">
   <title>Two declared inputs</title>
   <desc>Indoor labels reverse order before reaching the station.</desc>
-  <rect x="0" y="0" width="900" height="960" fill="#faf6ef" />
-  <text x="44" y="57" fill="#5531a2" font-size="20" text-anchor="start" font-weight="bold">DECLARATION   /   THERMOMETERS</text>
-  <text x="856" y="57" fill="#191735" font-size="20" text-anchor="end" font-weight="normal">gnn-topology/v1</text>
-  <line x1="44" y1="83" x2="856" y2="83" stroke="#cdc9d6" stroke-width="2" />
-  <text x="44" y="157" fill="#191735" font-size="45" text-anchor="start" font-weight="bold">Which labels line up?</text>
-  <text x="44" y="211" fill="#191735" font-size="26" text-anchor="start" font-weight="normal">Two routes enter one port at zero delay.</text>
-  <text x="44" y="308" fill="#191735" font-size="28" text-anchor="start" font-weight="bold">outdoor.belief</text>
-  <text x="851" y="308" fill="#5531a2" font-size="25" text-anchor="end" font-weight="bold">weight 3</text>
-  <text x="44" y="372" fill="#155579" font-size="24" text-anchor="start" font-weight="normal">cold</text>
-  <text x="850" y="372" fill="#155579" font-size="24" text-anchor="end" font-weight="normal">cold</text>
-  <path d="M 166 364 C 420 364 480 364 718 364" data-from="outdoor.belief" data-to="station.belief" data-state="cold" data-delay="0" fill="none" stroke="#155579" stroke-width="6" />
-  <circle cx="166" cy="364" r="10" fill="#155579" />
-  <path d="M 709 352 l 26 12 -26 12 Z" fill="#155579" />
-  <text x="44" y="432" fill="#aa351c" font-size="24" text-anchor="start" font-weight="normal">warm</text>
-  <text x="850" y="432" fill="#aa351c" font-size="24" text-anchor="end" font-weight="normal">warm</text>
-  <path d="M 166 424 C 420 424 480 424 718 424" data-from="outdoor.belief" data-to="station.belief" data-state="warm" data-delay="0" fill="none" stroke="#aa351c" stroke-width="6" />
-  <circle cx="166" cy="424" r="10" fill="#aa351c" />
-  <path d="M 709 412 l 26 12 -26 12 Z" fill="#aa351c" />
-  <text x="44" y="543" fill="#191735" font-size="28" text-anchor="start" font-weight="bold">indoor.belief</text>
-  <text x="851" y="543" fill="#5531a2" font-size="25" text-anchor="end" font-weight="bold">weight 1</text>
-  <text x="44" y="607" fill="#aa351c" font-size="24" text-anchor="start" font-weight="normal">warm</text>
-  <text x="850" y="667" fill="#aa351c" font-size="24" text-anchor="end" font-weight="normal">warm</text>
-  <path d="M 166 599 C 420 599 480 659 718 659" data-from="indoor.belief" data-to="station.belief" data-state="warm" data-delay="0" fill="none" stroke="#aa351c" stroke-width="6" />
-  <circle cx="166" cy="599" r="10" fill="#aa351c" />
-  <path d="M 709 647 l 26 12 -26 12 Z" fill="#aa351c" />
-  <text x="44" y="667" fill="#155579" font-size="24" text-anchor="start" font-weight="normal">cold</text>
-  <text x="850" y="607" fill="#155579" font-size="24" text-anchor="end" font-weight="normal">cold</text>
-  <path d="M 166 659 C 420 659 480 599 718 599" data-from="indoor.belief" data-to="station.belief" data-state="cold" data-delay="0" fill="none" stroke="#155579" stroke-width="6" />
-  <circle cx="166" cy="659" r="10" fill="#155579" />
-  <path d="M 709 587 l 26 12 -26 12 Z" fill="#155579" />
-  <line x1="44" y1="728" x2="856" y2="728" stroke="#cdc9d6" stroke-width="2" />
-  <text x="44" y="788" fill="#5531a2" font-size="30" text-anchor="start" font-weight="bold">Destination    station.belief</text>
-  <text x="44" y="845" fill="#191735" font-size="25" text-anchor="start" font-weight="normal">The indoor route relabels its coordinates before mixing.</text>
-  <text x="44" y="904" fill="#191735" font-size="25" text-anchor="start" font-weight="normal">The weights describe the rule. No delivery is implied.</text>
+  <rect x="0" y="0" width="900" height="960" fill="#fcfcfc" />
+  <text x="44" y="57" fill="#222222" font-size="20" text-anchor="start" font-weight="bold">DECLARATION   /   THERMOMETERS</text>
+  <text x="856" y="57" fill="#131313" font-size="20" text-anchor="end" font-weight="normal">gnn-topology/v1</text>
+  <line x1="44" y1="83" x2="856" y2="83" stroke="#bebebe" stroke-width="2" />
+  <text x="44" y="157" fill="#131313" font-size="45" text-anchor="start" font-weight="bold">Which labels line up?</text>
+  <text x="44" y="211" fill="#131313" font-size="26" text-anchor="start" font-weight="normal">Two routes enter one port at zero delay.</text>
+  <text x="44" y="308" fill="#131313" font-size="28" text-anchor="start" font-weight="bold">outdoor.belief</text>
+  <text x="851" y="308" fill="#222222" font-size="25" text-anchor="end" font-weight="bold">weight 3</text>
+  <text x="44" y="372" fill="#434343" font-size="24" text-anchor="start" font-weight="normal">cold</text>
+  <text x="850" y="372" fill="#434343" font-size="24" text-anchor="end" font-weight="normal">cold</text>
+  <path d="M 166 364 C 420 364 480 364 718 364" data-from="outdoor.belief" data-to="station.belief" data-state="cold" data-delay="0" fill="none" stroke="#434343" stroke-width="6" />
+  <circle cx="166" cy="364" r="10" fill="#434343" />
+  <path d="M 709 352 l 26 12 -26 12 Z" fill="#434343" />
+  <text x="44" y="432" fill="#626262" font-size="24" text-anchor="start" font-weight="normal">warm</text>
+  <text x="850" y="432" fill="#626262" font-size="24" text-anchor="end" font-weight="normal">warm</text>
+  <path d="M 166 424 C 420 424 480 424 718 424" data-from="outdoor.belief" data-to="station.belief" data-state="warm" data-delay="0" fill="none" stroke="#626262" stroke-width="6" />
+  <circle cx="166" cy="424" r="10" fill="#626262" />
+  <path d="M 709 412 l 26 12 -26 12 Z" fill="#626262" />
+  <text x="44" y="543" fill="#131313" font-size="28" text-anchor="start" font-weight="bold">indoor.belief</text>
+  <text x="851" y="543" fill="#222222" font-size="25" text-anchor="end" font-weight="bold">weight 1</text>
+  <text x="44" y="607" fill="#626262" font-size="24" text-anchor="start" font-weight="normal">warm</text>
+  <text x="850" y="667" fill="#626262" font-size="24" text-anchor="end" font-weight="normal">warm</text>
+  <path d="M 166 599 C 420 599 480 659 718 659" data-from="indoor.belief" data-to="station.belief" data-state="warm" data-delay="0" fill="none" stroke="#626262" stroke-width="6" />
+  <circle cx="166" cy="599" r="10" fill="#626262" />
+  <path d="M 709 647 l 26 12 -26 12 Z" fill="#626262" />
+  <text x="44" y="667" fill="#434343" font-size="24" text-anchor="start" font-weight="normal">cold</text>
+  <text x="850" y="607" fill="#434343" font-size="24" text-anchor="end" font-weight="normal">cold</text>
+  <path d="M 166 659 C 420 659 480 599 718 599" data-from="indoor.belief" data-to="station.belief" data-state="cold" data-delay="0" fill="none" stroke="#434343" stroke-width="6" />
+  <circle cx="166" cy="659" r="10" fill="#434343" />
+  <path d="M 709 587 l 26 12 -26 12 Z" fill="#434343" />
+  <line x1="44" y1="728" x2="856" y2="728" stroke="#bebebe" stroke-width="2" />
+  <text x="44" y="788" fill="#222222" font-size="30" text-anchor="start" font-weight="bold">Destination    station.belief</text>
+  <text x="44" y="845" fill="#131313" font-size="25" text-anchor="start" font-weight="normal">The indoor route relabels its coordinates before mixing.</text>
+  <text x="44" y="904" fill="#131313" font-size="25" text-anchor="start" font-weight="normal">The weights describe the rule. No delivery is implied.</text>
 </svg>

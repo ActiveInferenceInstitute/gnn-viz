@@ -2,48 +2,48 @@
 <svg xmlns="http://www.w3.org/2000/svg" role="img" font-family="sans-serif" viewBox="0 0 900 960" width="900" height="960">
   <title>Port by tick</title>
   <desc>The middle tick contains separate observation and prior inputs.</desc>
-  <rect x="0" y="0" width="900" height="960" fill="#faf6ef" />
-  <text x="44" y="57" fill="#5531a2" font-size="20" text-anchor="start" font-weight="bold">COMMITTED DELIVERIES</text>
-  <text x="856" y="57" fill="#191735" font-size="20" text-anchor="end" font-weight="normal">gnn-run-trace/v1</text>
-  <line x1="44" y1="83" x2="856" y2="83" stroke="#cdc9d6" stroke-width="2" />
-  <text x="44" y="157" fill="#191735" font-size="44" text-anchor="start" font-weight="bold">Two inputs, one relay call</text>
-  <text x="44" y="213" fill="#191735" font-size="26" text-anchor="start" font-weight="normal">Each purple circle marks a delivery to that port.</text>
-  <text x="433" y="303" fill="#5531a2" font-size="25" text-anchor="middle" font-weight="bold">Tick 0</text>
-  <text x="596" y="303" fill="#5531a2" font-size="25" text-anchor="middle" font-weight="bold">Tick 1</text>
-  <text x="759" y="303" fill="#5531a2" font-size="25" text-anchor="middle" font-weight="bold">Tick 2</text>
-  <text x="44" y="397" fill="#191735" font-size="26" text-anchor="start" font-weight="normal">beacon.observation</text>
-  <circle cx="433" cy="388" r="39" fill="#5531a2" data-tick="0" data-port="beacon.observation" data-count="1" />
-  <text x="433" y="398" fill="#faf6ef" font-size="29" text-anchor="middle" font-weight="bold">1</text>
-  <circle cx="596" cy="388" r="39" fill="#e8e4ec" data-tick="1" data-port="beacon.observation" data-count="0" />
-  <text x="596" y="398" fill="#675d77" font-size="29" text-anchor="middle" font-weight="normal">0</text>
-  <circle cx="759" cy="388" r="39" fill="#e8e4ec" data-tick="2" data-port="beacon.observation" data-count="0" />
-  <text x="759" y="398" fill="#675d77" font-size="29" text-anchor="middle" font-weight="normal">0</text>
-  <text x="44" y="502" fill="#191735" font-size="26" text-anchor="start" font-weight="normal">relay.observation</text>
-  <circle cx="433" cy="493" r="39" fill="#e8e4ec" data-tick="0" data-port="relay.observation" data-count="0" />
-  <text x="433" y="503" fill="#675d77" font-size="29" text-anchor="middle" font-weight="normal">0</text>
-  <circle cx="596" cy="493" r="39" fill="#5531a2" data-tick="1" data-port="relay.observation" data-count="1" />
-  <text x="596" y="503" fill="#faf6ef" font-size="29" text-anchor="middle" font-weight="bold">1</text>
-  <circle cx="759" cy="493" r="39" fill="#e8e4ec" data-tick="2" data-port="relay.observation" data-count="0" />
-  <text x="759" y="503" fill="#675d77" font-size="29" text-anchor="middle" font-weight="normal">0</text>
-  <text x="44" y="607" fill="#191735" font-size="26" text-anchor="start" font-weight="normal">relay.prior</text>
-  <circle cx="433" cy="598" r="39" fill="#e8e4ec" data-tick="0" data-port="relay.prior" data-count="0" />
-  <text x="433" y="608" fill="#675d77" font-size="29" text-anchor="middle" font-weight="normal">0</text>
-  <circle cx="596" cy="598" r="39" fill="#5531a2" data-tick="1" data-port="relay.prior" data-count="1" />
-  <text x="596" y="608" fill="#faf6ef" font-size="29" text-anchor="middle" font-weight="bold">1</text>
-  <circle cx="759" cy="598" r="39" fill="#e8e4ec" data-tick="2" data-port="relay.prior" data-count="0" />
-  <text x="759" y="608" fill="#675d77" font-size="29" text-anchor="middle" font-weight="normal">0</text>
-  <text x="44" y="712" fill="#191735" font-size="26" text-anchor="start" font-weight="normal">beacon.prior</text>
-  <circle cx="433" cy="703" r="39" fill="#e8e4ec" data-tick="0" data-port="beacon.prior" data-count="0" />
-  <text x="433" y="713" fill="#675d77" font-size="29" text-anchor="middle" font-weight="normal">0</text>
-  <circle cx="596" cy="703" r="39" fill="#e8e4ec" data-tick="1" data-port="beacon.prior" data-count="0" />
-  <text x="596" y="713" fill="#675d77" font-size="29" text-anchor="middle" font-weight="normal">0</text>
-  <circle cx="759" cy="703" r="39" fill="#5531a2" data-tick="2" data-port="beacon.prior" data-count="1" />
-  <text x="759" y="713" fill="#faf6ef" font-size="29" text-anchor="middle" font-weight="bold">1</text>
-  <line x1="44" y1="788" x2="856" y2="788" stroke="#cdc9d6" stroke-width="2" />
-  <text x="171" y="865" fill="#5531a2" font-size="56" text-anchor="middle" font-weight="bold">4</text>
-  <text x="171" y="914" fill="#191735" font-size="25" text-anchor="middle" font-weight="normal">deliveries</text>
-  <text x="450" y="865" fill="#5531a2" font-size="56" text-anchor="middle" font-weight="bold">3</text>
-  <text x="450" y="914" fill="#191735" font-size="25" text-anchor="middle" font-weight="normal">calls</text>
-  <text x="729" y="865" fill="#5531a2" font-size="56" text-anchor="middle" font-weight="bold">13</text>
-  <text x="729" y="914" fill="#191735" font-size="25" text-anchor="middle" font-weight="normal">events</text>
+  <rect x="0" y="0" width="900" height="960" fill="#fcfcfc" />
+  <text x="44" y="57" fill="#222222" font-size="20" text-anchor="start" font-weight="bold">COMMITTED DELIVERIES</text>
+  <text x="856" y="57" fill="#131313" font-size="20" text-anchor="end" font-weight="normal">gnn-run-trace/v1</text>
+  <line x1="44" y1="83" x2="856" y2="83" stroke="#bebebe" stroke-width="2" />
+  <text x="44" y="157" fill="#131313" font-size="44" text-anchor="start" font-weight="bold">Two inputs, one relay call</text>
+  <text x="44" y="213" fill="#131313" font-size="26" text-anchor="start" font-weight="normal">Each filled circle marks a delivery to that port.</text>
+  <text x="433" y="303" fill="#222222" font-size="25" text-anchor="middle" font-weight="bold">Tick 0</text>
+  <text x="596" y="303" fill="#222222" font-size="25" text-anchor="middle" font-weight="bold">Tick 1</text>
+  <text x="759" y="303" fill="#222222" font-size="25" text-anchor="middle" font-weight="bold">Tick 2</text>
+  <text x="44" y="397" fill="#131313" font-size="26" text-anchor="start" font-weight="normal">beacon.observation</text>
+  <circle cx="433" cy="388" r="39" fill="#222222" data-tick="0" data-port="beacon.observation" data-count="1" />
+  <text x="433" y="398" fill="#fcfcfc" font-size="29" text-anchor="middle" font-weight="bold">1</text>
+  <circle cx="596" cy="388" r="39" fill="#e5e5e5" data-tick="1" data-port="beacon.observation" data-count="0" />
+  <text x="596" y="398" fill="#505050" font-size="29" text-anchor="middle" font-weight="normal">0</text>
+  <circle cx="759" cy="388" r="39" fill="#e5e5e5" data-tick="2" data-port="beacon.observation" data-count="0" />
+  <text x="759" y="398" fill="#505050" font-size="29" text-anchor="middle" font-weight="normal">0</text>
+  <text x="44" y="502" fill="#131313" font-size="26" text-anchor="start" font-weight="normal">relay.observation</text>
+  <circle cx="433" cy="493" r="39" fill="#e5e5e5" data-tick="0" data-port="relay.observation" data-count="0" />
+  <text x="433" y="503" fill="#505050" font-size="29" text-anchor="middle" font-weight="normal">0</text>
+  <circle cx="596" cy="493" r="39" fill="#222222" data-tick="1" data-port="relay.observation" data-count="1" />
+  <text x="596" y="503" fill="#fcfcfc" font-size="29" text-anchor="middle" font-weight="bold">1</text>
+  <circle cx="759" cy="493" r="39" fill="#e5e5e5" data-tick="2" data-port="relay.observation" data-count="0" />
+  <text x="759" y="503" fill="#505050" font-size="29" text-anchor="middle" font-weight="normal">0</text>
+  <text x="44" y="607" fill="#131313" font-size="26" text-anchor="start" font-weight="normal">relay.prior</text>
+  <circle cx="433" cy="598" r="39" fill="#e5e5e5" data-tick="0" data-port="relay.prior" data-count="0" />
+  <text x="433" y="608" fill="#505050" font-size="29" text-anchor="middle" font-weight="normal">0</text>
+  <circle cx="596" cy="598" r="39" fill="#222222" data-tick="1" data-port="relay.prior" data-count="1" />
+  <text x="596" y="608" fill="#fcfcfc" font-size="29" text-anchor="middle" font-weight="bold">1</text>
+  <circle cx="759" cy="598" r="39" fill="#e5e5e5" data-tick="2" data-port="relay.prior" data-count="0" />
+  <text x="759" y="608" fill="#505050" font-size="29" text-anchor="middle" font-weight="normal">0</text>
+  <text x="44" y="712" fill="#131313" font-size="26" text-anchor="start" font-weight="normal">beacon.prior</text>
+  <circle cx="433" cy="703" r="39" fill="#e5e5e5" data-tick="0" data-port="beacon.prior" data-count="0" />
+  <text x="433" y="713" fill="#505050" font-size="29" text-anchor="middle" font-weight="normal">0</text>
+  <circle cx="596" cy="703" r="39" fill="#e5e5e5" data-tick="1" data-port="beacon.prior" data-count="0" />
+  <text x="596" y="713" fill="#505050" font-size="29" text-anchor="middle" font-weight="normal">0</text>
+  <circle cx="759" cy="703" r="39" fill="#222222" data-tick="2" data-port="beacon.prior" data-count="1" />
+  <text x="759" y="713" fill="#fcfcfc" font-size="29" text-anchor="middle" font-weight="bold">1</text>
+  <line x1="44" y1="788" x2="856" y2="788" stroke="#bebebe" stroke-width="2" />
+  <text x="171" y="865" fill="#222222" font-size="56" text-anchor="middle" font-weight="bold">4</text>
+  <text x="171" y="914" fill="#131313" font-size="25" text-anchor="middle" font-weight="normal">deliveries</text>
+  <text x="450" y="865" fill="#222222" font-size="56" text-anchor="middle" font-weight="bold">3</text>
+  <text x="450" y="914" fill="#131313" font-size="25" text-anchor="middle" font-weight="normal">calls</text>
+  <text x="729" y="865" fill="#222222" font-size="56" text-anchor="middle" font-weight="bold">13</text>
+  <text x="729" y="914" fill="#131313" font-size="25" text-anchor="middle" font-weight="normal">events</text>
 </svg>
