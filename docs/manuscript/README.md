@@ -10,3 +10,5 @@ python "$CORE/scripts/research_paper.py" build --repo . --out build/paper
 ```
 
 The paper build emits PDF, offline HTML and a digest manifest. Each report has its own artifact manifest. [Topology](topology-manifest.json) · [Beacon trace](beacon-manifest.json) · [Original belief series](beliefs-manifest.json) · [Selected belief series](selected-beliefs-manifest.json) · [Native controlled filter](controlled-beliefs-manifest.json)
+
+[Compare the two actions](figures/controlled-pair.svg) · [Inspect the four recorded probabilities](controlled-pair.csv) · [Verify the paired inputs and outputs](controlled-pair-manifest.json)

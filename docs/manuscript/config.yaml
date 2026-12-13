@@ -14,3 +14,7 @@ evidence:
   - docs/manuscript/selected-beliefs-manifest.json
   - docs/manuscript/controlled-beliefs-manifest.json
   - scripts/export_beacon_beliefs.py
+  - docs/manuscript/controlled-pair-manifest.json
+  - docs/manuscript/controlled-pair.csv
+  - scripts/compare_controlled.py
+  - scripts/refresh_figures.py
