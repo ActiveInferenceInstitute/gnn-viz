@@ -23,3 +23,31 @@ export GNN_PAPER_TOOL="$CORE/scripts/research_paper.py"
 ```
 
 The source check verifies captioned images and citations. The build creates `paper.pdf`, a self-contained `index.html` and `manifest.json` under `build/paper`. Inspect physical pages 1–5 for the cover and four individual figures in [configuration order](config.yaml). The contents should follow on page 6. Check the body, references and output hashes as well. The template uses static images in the PDF. The HTML embeds scalable SVGs and their descriptions.
+
+## Check the public guides and the printed and offline editions together
+
+Use the Institute's [paired guide checker](https://github.com/ActiveInferenceInstitute/.github/blob/d7961a3a59fc532119bb88c8b34da16d69f49fd4/scripts/check_document_links.py)
+from a separate checkout of `ActiveInferenceInstitute/.github` at the indicated revision.
+Set `STANDARD` to its absolute path. First run the paper commands above from the
+committed source. The following commands keep the guide check in the standard's
+own environment. The viewer still runs independently.
+
+```sh
+set -eu
+test "$(git -C "$STANDARD" rev-parse HEAD)" = d7961a3a59fc532119bb88c8b34da16d69f49fd4
+uv run --project "$STANDARD" --frozen python "$STANDARD/scripts/check_document_links.py" \
+  --repo "$PWD" --commit "$(git rev-parse HEAD)" --stage "$PWD/build/paper" \
+  --renderer "research_paper.py build" --paired-guide README.md \
+  --paired-guide docs/verification.md --paired-guide docs/manuscript/README.md \
+  index.html >build/paper-links.json
+python3 scripts/verify_edition.py build/paper build/paper-links.json
+```
+
+A staged page can have zero local paths because every SVG is embedded.
+The [edition verifier](../../scripts/verify_edition.py) therefore checks
+the staged HTML digest, fragment destinations, nonempty alternative text,
+embedded SVG bytes in reading order, both output digests and every declared
+input at the same Git commit. It expects this paper's one-line Markdown
+figure syntax. It excludes remote link availability and visual review of the
+PDF. The [offline tests](../../tests/test_edition.py) exercise missing guide
+targets, mixed revisions, broken anchors and changed images.
