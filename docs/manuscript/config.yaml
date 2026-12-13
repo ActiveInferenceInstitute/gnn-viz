@@ -1,5 +1,7 @@
 title: "Offline visual inspection of GNN routes, deliveries and belief trajectories"
-author: Active Inference Institute
+author: Daniel Ari Friedman
+affiliation: Active Inference Institute
+orcid: "0000-0001-6232-9096"
 evidence:
   - examples/thermometers.json
   - examples/beacon-trace.json
@@ -20,6 +22,10 @@ evidence:
   - scripts/refresh_figures.py
   - scripts/plates.py
   - tests/test_plates.py
+  - docs/manuscript/erasure.csv
+  - docs/manuscript/erasure-manifest.json
+  - scripts/erasure.py
+  - tests/test_erasure.py
 front_matter:
   - image: figures/cover.svg
     alt: Four bright discs show the three successive delivery counts of one, two and one in the beacon trace.
