@@ -4,6 +4,8 @@
 
 [How can equal delivery rates imply opposite choices?](../verification.md#reproduce-a-decision-from-the-reporting-channel) Compare an independent outage with a reporting rule that conceals just one reading.
 
+[Which decisions are robust to an unknown erasure mechanism?](../verification.md#verify-the-attainable-interval) The new calculation finds the first possible tie and both attainable extremes.
+
 ## Reproduce the illustrated evidence
 
 Check the [source fixtures](../../examples/README.md) and [verification procedure](../verification.md) before rendering. Run `PYTHONPATH=src python3 scripts/refresh_figures.py` with Python 3.14 or 3.15 from the repository root. The script checks the five opening images and the retained report artifacts without contacting a live coordinator or backend.
