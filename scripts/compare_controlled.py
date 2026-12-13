@@ -106,7 +106,7 @@ def pair_figure(table):
         "Posterior probability of state[1]   ·   Fractions show analytic targets",
         color=MUTED,
     )
-    for action, color in enumerate((TEAL, "#8a4220")):
+    for action, color in enumerate((TEAL, "#646464")):
         left = 65 + action * 378
         label(
             svg,
@@ -120,7 +120,7 @@ def pair_figure(table):
         )
         for tick in (0, 0.5, 1):
             y = 286 - 152 * tick
-            element(svg, "line", x1=left, y1=y, x2=left + 260, y2=y, stroke="#bacbc7")
+            element(svg, "line", x1=left, y1=y, x2=left + 260, y2=y, stroke="#bcbcbc")
             label(svg, left - 10, y + 5, tick, color=MUTED, anchor="end", size=14)
         points = []
         for _, step, obs, _, probability, target in table.rows[
@@ -162,7 +162,7 @@ def pair_figure(table):
                 anchor="middle",
             )
             label(mark, x, 311, f"Observation {obs}", size=15, anchor="middle")
-    element(svg, "rect", x=24, y=335, width=732, height=40, rx=6, fill="#dfebe6")
+    element(svg, "rect", x=24, y=335, width=732, height=40, rx=6, fill="#e6e6e6")
     label(
         svg,
         390,
