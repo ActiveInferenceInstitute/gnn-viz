@@ -26,6 +26,10 @@ evidence:
   - docs/manuscript/erasure-manifest.json
   - scripts/erasure.py
   - tests/test_erasure.py
+  - docs/manuscript/bounds.csv
+  - docs/manuscript/bounds-manifest.json
+  - scripts/information_bounds.py
+  - tests/test_information_bounds.py
 front_matter:
   - image: figures/cover.svg
     alt: Four bright discs show the three successive delivery counts of one, two and one in the beacon trace.

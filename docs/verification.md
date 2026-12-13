@@ -40,3 +40,9 @@ The erasure column is a probability. The other columns are mutual information
 in nats. The fixed column refers to action zero. The independent and selective
 columns refer to action one. A recorded erasure represents a scheduled attempt.
 An absent row in a coordinator export does not supply this evidence.
+
+### Verify the attainable interval
+
+The [calculation](../scripts/information_bounds.py) generates a [49-row table](manuscript/bounds.csv), its [figure](manuscript/figures/bounds.svg) and a [manifest](manuscript/bounds-manifest.json) from the same observation law. Each row keeps the loss probability fixed. The other three columns give the smallest and largest information attainable under action one and the reliable reference under action zero, all in nats.
+
+Run `PYTHONPATH=src python3 -m unittest discover -s tests -p test_information_bounds.py`. The [independent check](../tests/test_information_bounds.py) evaluates the KL divergence from each posterior to the optimizing mixture. For any other mixture, its information equals the weighted sum of those divergences minus the divergence from its own mean to the optimizing mean. Both extremes attain the same maximum divergence. The tests reconstruct each minimizing and maximizing instrument, verify its probability budget, check the first tie and compare all 147 chart coordinates with the table.
