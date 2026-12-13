@@ -10,9 +10,9 @@ from gnn_viz.beliefs import UNAVAILABLE, coordinated_samples
 from gnn_viz.figures import element, label, serialize
 from gnn_viz.records import expect, read_document, topology_tables, trace_tables
 
-PAPER, INK, RULE = "#faf6ef", "#191735", "#cdc9d6"
-VIOLET, RED, BLUE = "#5531a2", "#aa351c", "#155579"
-GOLD, CORAL, CYAN = "#ffd77f", "#ff927a", "#84dbe4"
+PAPER, INK, RULE = "#fcfcfc", "#131313", "#bebebe"
+VIOLET, RED, BLUE = "#222222", "#626262", "#434343"
+GOLD, CORAL, CYAN = "#ffffff", "#949494", "#cccccc"
 
 # Captioned case studies require editorial review if their inputs change.
 FIXTURES = {
@@ -56,7 +56,7 @@ def sheet(title, desc, kind, source, *, cover=False):
     element(root, "rect", x=0, y=0, width=900, height=960, fill=INK if cover else PAPER)
     text(root, 44, 57, kind, 20, CYAN if cover else VIOLET, bold=True)
     text(root, 856, 57, source, 20, PAPER if cover else INK, "end")
-    rule(root, 44, 83, 856, 83, "#5a5878" if cover else RULE)
+    rule(root, 44, 83, 856, 83, "#575757" if cover else RULE)
     return root
 
 
@@ -72,7 +72,7 @@ def cover(deliveries):
     text(page, 450, 177, "Four deliveries, three ticks", 50, PAPER, "middle", True)
     for tick, count in sorted(counts.items()):
         x = 174 + 276 * tick
-        rule(page, x, 238, x, 771, "#4f4767")
+        rule(page, x, 238, x, 771, "#505050")
         text(page, x, 816, f"TICK  {tick}", 23, PAPER, "middle", True)
         for j in range(count):
             y = 505 + 142 * (2 * j - count + 1)
@@ -90,7 +90,7 @@ def cover(deliveries):
                     stroke_opacity=round(1 - r / 225, 3),
                 )
             element(page, "circle", cx=x, cy=y, r=28, fill=color, data_delivery=tick)
-    rule(page, 44, 860, 856, 860, "#5a5878")
+    rule(page, 44, 860, 856, 860, "#575757")
     text(page, 450, 917, "One filled disc per recorded delivery", 27, CYAN, "middle")
     return page
 
@@ -147,7 +147,7 @@ def timeline(deliveries, calls, events):
         "gnn-run-trace/v1",
     )
     text(page, 44, 157, "Two inputs, one relay call", 44, bold=True)
-    text(page, 44, 213, "Each purple circle marks a delivery to that port.", 26)
+    text(page, 44, 213, "Each filled circle marks a delivery to that port.", 26)
     counts = Counter(row[:2] for row in deliveries.rows)
     for tick in range(3):
         text(page, 433 + 163 * tick, 303, f"Tick {tick}", 25, VIOLET, "middle", True)
@@ -163,12 +163,12 @@ def timeline(deliveries, calls, events):
                 cx=x,
                 cy=y,
                 r=39,
-                fill=VIOLET if n else "#e8e4ec",
+                fill=VIOLET if n else "#e5e5e5",
                 data_tick=tick,
                 data_port=port,
                 data_count=n,
             )
-            text(page, x, y + 10, n, 29, PAPER if n else "#675d77", "middle", bool(n))
+            text(page, x, y + 10, n, 29, PAPER if n else "#505050", "middle", bool(n))
     rule(page, 44, 788, 856, 788)
     for i, (table, name) in enumerate(
         ((deliveries, "deliveries"), (calls, "calls"), (events, "events"))

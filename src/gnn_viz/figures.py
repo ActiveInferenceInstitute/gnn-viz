@@ -3,10 +3,10 @@
 from collections import Counter, defaultdict
 from xml.etree import ElementTree as ET
 
-INK = "#102d3a"
-MUTED = "#395b68"
-TEAL = "#106756"
-PAPER = "#f9faf7"
+INK = "#141414"
+MUTED = "#525252"
+TEAL = "#2e2e2e"
+PAPER = "#fafafa"
 
 
 def element(parent, tag, **attrs):
@@ -125,7 +125,7 @@ def trace_figure(tables):
         y = 131 + index * 44
         label(svg, 24, y + 5, target)
         element(
-            svg, "path", d=f"M{left} {y} H{width - 24}", stroke="#a8bcb7", fill="none"
+            svg, "path", d=f"M{left} {y} H{width - 24}", stroke="#bababa", fill="none"
         )
     # Draw only observed cells; sparse traces do not allocate a dense matrix.
     columns = {t: i for i, t in enumerate(ticks)}
@@ -190,7 +190,7 @@ def belief_figure(table):
                 svg,
                 "path",
                 d=f"M{left - 8} {y} H{width - 43}",
-                stroke="#a8bcb7",
+                stroke="#bababa",
                 fill="none",
             )
         points = [(x_pos(t), top + 65 * (1 - p)) for t, p in series]
@@ -310,7 +310,7 @@ def trajectory_figure(tables):
                     panel,
                     "path",
                     d=f"M{left} {guide_y} H{width - 24}",
-                    stroke="#80938e",
+                    stroke="#7b7b7b",
                     fill="none",
                 )
             points = [
