@@ -21,7 +21,7 @@ def sha(value):
     return value
 
 
-def vector(values, count):
+def vector(values, count, *, tolerance=1e-8):
     expect(
         isinstance(values, list) and len(values) == count and count > 0,
         "belief vector differs from the state coordinates",
@@ -30,7 +30,7 @@ def vector(values, count):
         all(type(x) in (int, float) and 0 <= x <= 1 for x in values),
         "state probabilities must be finite values in [0, 1]",
     )
-    expect(abs(math.fsum(values) - 1) <= 1e-8, "state probabilities must sum to one")
+    expect(abs(math.fsum(values) - 1) <= tolerance, "state probabilities must sum to one")
     return values
 
 
@@ -170,7 +170,8 @@ def coordinated_samples(doc):
             identities.setdefault(source, (identity, labels)) == (identity, labels),
             "source model identity or state coordinates changed within a port",
         )
-        probabilities = vector(sample["probabilities"], len(labels))
+        # Retain the exporter’s tighter bound for coordinated trajectories.
+        probabilities = vector(sample["probabilities"], len(labels), tolerance=1e-9)
         observation, action = (
             natural(sample[key], key) if key in sample else UNAVAILABLE
             for key in ("observation", "action")

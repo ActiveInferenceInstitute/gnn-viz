@@ -235,6 +235,20 @@ class Trajectories(unittest.TestCase):
             ):
                 trajectory_tables({**original, "ports": ports})
 
+    def test_coordinated_series_uses_the_producers_probability_budget(self):
+        from gnn_viz.beliefs import coordinated_samples, vector
+
+        doc = json.loads((ROOT / "examples/beacon-selected-beliefs.json").read_bytes())
+        for row in ([1, 0], [0.5, 0.5000000005]):
+            doc["samples"][0]["probabilities"] = row
+            self.assertTrue(coordinated_samples(doc))
+        for invalid in ([0.5, 0.500000005], [0.5, 0.499999995], [1.0000000005, 0]):
+            doc["samples"][0]["probabilities"] = invalid
+            with self.subTest(row=invalid), self.assertRaises(ValueError):
+                trajectory_tables(doc)
+        # Preserve the historical tolerance of independent native and v1 data.
+        self.assertEqual(vector([0.5, 0.500000005], 2), [0.5, 0.500000005])
+
     def test_native_receipts_keep_transition_actions_aligned_with_following_step(self):
         finals = []
         with tempfile.TemporaryDirectory() as tmp:
