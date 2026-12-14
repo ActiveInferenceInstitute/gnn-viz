@@ -1,48 +1,53 @@
 {
-  "schema": "aii-host-skill-bundle/v1",
+  "host_baseline": "06f7cc44e564bd6043b5d9ae60f57a8fd36e64ee",
   "host_repository": "ActiveInferenceInstitute/gnn-viz",
-  "host_baseline": "45636a62e27a68241b5512453c5d2b34c3b212ad",
-  "skills_source": {
-    "repository": "ActiveInferenceInstitute/aii-active-inference-skills",
-    "commit": "a51b4323f4aab07011948cb223203b9410a256e5"
-  },
+  "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
     "aii-reproduce-artifact",
+    "aii-review-gnn-structural-trace",
     "aii-trace-research-claim"
   ],
   "selection": {
-    "repository": "ActiveInferenceInstitute/gnn-viz",
-    "revision": "e751f89d80c50beb675455053b910375d66f1868",
-    "url": "https://github.com/ActiveInferenceInstitute/gnn-viz/blob/e751f89d80c50beb675455053b910375d66f1868/docs/usage.md",
     "direct_skills": [
-      "aii-reproduce-artifact"
+      "aii-reproduce-artifact",
+      "aii-review-gnn-structural-trace"
     ],
     "prerequisite_skills": [
       "aii-trace-research-claim"
     ],
+    "repository": "ActiveInferenceInstitute/gnn-viz",
+    "revision": "e751f89d80c50beb675455053b910375d66f1868",
     "routes": [
       {
-        "route_id": "gnn-viz-structural-trace-report",
+        "qualification": "pass",
         "revision": "e751f89d80c50beb675455053b910375d66f1868",
-        "url": "https://github.com/ActiveInferenceInstitute/gnn-viz/blob/e751f89d80c50beb675455053b910375d66f1868/README.md",
+        "route_id": "gnn-viz-structural-trace-report",
+        "run_ids": [
+          "gnn-viz-beacon-trace-controls"
+        ],
         "runtime": "local",
         "skills": [
+          "aii-review-gnn-structural-trace",
           "aii-reproduce-artifact"
         ],
-        "qualification": "reference",
-        "run_ids": []
+        "url": "https://github.com/ActiveInferenceInstitute/gnn-viz/blob/e751f89d80c50beb675455053b910375d66f1868/README.md"
       },
       {
-        "route_id": "repo-1493330170",
+        "qualification": "reference",
         "revision": "e751f89d80c50beb675455053b910375d66f1868",
-        "url": "https://github.com/ActiveInferenceInstitute/gnn-viz/blob/e751f89d80c50beb675455053b910375d66f1868/docs/usage.md",
+        "route_id": "repo-1493330170",
+        "run_ids": [],
         "runtime": null,
         "skills": [
           "aii-reproduce-artifact"
         ],
-        "qualification": "reference",
-        "run_ids": []
+        "url": "https://github.com/ActiveInferenceInstitute/gnn-viz/blob/e751f89d80c50beb675455053b910375d66f1868/docs/usage.md"
       }
-    ]
+    ],
+    "url": "https://github.com/ActiveInferenceInstitute/gnn-viz/blob/e751f89d80c50beb675455053b910375d66f1868/docs/usage.md"
+  },
+  "skills_source": {
+    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
