@@ -5,11 +5,12 @@ and [format reference](docs/formats.md). A topology describes declared
 routes. A trace records deliveries. A belief series discloses selected
 probabilities. Keep those evidence boundaries visible in every report.
 
-## Check a rendering change
+## Qualify changes locally
 
-From the Linux checkout root, run the [verification suite](docs/verification.md)
-with both supported interpreters. The comparison script reads the existing
-manuscript figures by default.
+Use the [local verification suite](docs/verification.md) on the exact
+candidate commit before merging ordinary changes. Run from the Linux checkout
+root with both supported interpreters. The comparison script reads the
+existing manuscript figures by default.
 
 ```sh
 PYTHON="$(uv python find 3.14)" ./run.sh

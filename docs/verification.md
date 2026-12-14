@@ -1,10 +1,16 @@
 # Reproduce figures and audit the tables
 
+Qualify ordinary pull requests locally. Include the candidate commit SHA,
+Python versions and command results in the pull request. From the Linux
+checkout root, run both suites.
+
 ```sh
 PYTHON="$(uv python find 3.14)" ./run.sh
 PYTHON="$(uv python find 3.15)" ./run.sh
-uv build
 ```
+
+For release package validation, build the wheel and source distribution with
+`uv build`.
 
 The suite runs all three CLI modes, checks checksums, parses the plotted data and CSV cells, and compares figures and tables against retained experiments. It covers sparse ticks, empty traces, parallel inputs, malformed input, and escaped labels. For version 2 it also covers simultaneous publishers with distinct state axes, strict disclosure fields, missing indices, and native action alignment. The report is deterministic for fixed input bytes and generator version. The fixture notes give the producer commands and distinguish stable semantics from per-run journal identity. [Fixture provenance](../examples/README.md)
 
