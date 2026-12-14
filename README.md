@@ -4,13 +4,25 @@ Render a Generalized Notation Notation routing topology, an exported coordinator
 
 [How can equal delivery rates imply opposite choices?](docs/verification.md#reproduce-a-decision-from-the-reporting-channel) Compare an independent outage with a reporting rule that conceals just one reading.
 
+## Choose the input that answers your question
+
+| Question | Mode and [checkout fixture](#run-the-examples-from-a-checkout) | What the report can establish |
+| --- | --- | --- |
+| Which connections are declared? | `topology`, [thermometers](examples/thermometers.json) | Two routes reach a single station port. |
+| Which messages arrived? | `trace`, [beacon](examples/beacon-trace.json) | Four deliveries occurred across three ticks. |
+| How did the state estimate change? | `beliefs`, [selected outputs](examples/beacon-beliefs.json) | Each series retains the publisher’s state order. |
+
+A trace omits the probability values. Request an explicit belief export
+from [gnn-orchestrate](https://github.com/ActiveInferenceInstitute/gnn-orchestrate#inspect-a-retained-run)
+to plot them. The [fixture notes](examples/README.md) identify the corresponding runs.
+
 ## Install a release
 
 Use Python 3.14 or 3.15 on Linux and an authenticated GitHub CLI with access
 to [the repository releases](https://github.com/ActiveInferenceInstitute/gnn-viz/releases).
-These commands select the latest published release. You can set the tag to
-any published release listed for the repository. The checkout instructions
-below are available before the first release.
+The commands below select the latest wheel. To reproduce a study, set
+`tag` to its published tag before downloading. Keep the tag and the wheel
+digest with the result. Checkout examples use files from this repository.
 
 ```sh
 repo=ActiveInferenceInstitute/gnn-viz
@@ -23,15 +35,20 @@ uv tool install --python 3.14 --no-index "$downloads"/gnn_viz-*-py3-none-any.whl
 ## Run the examples from a checkout
 
 ```sh
-uv venv --python 3.14 .venv
-uv pip install --python .venv/bin/python .
-.venv/bin/gnn-viz topology examples/thermometers.json --out build/thermometers
-.venv/bin/gnn-viz trace examples/beacon-trace.json --out build/beacon
-.venv/bin/gnn-viz beliefs examples/beacon-beliefs.json --out build/beliefs
-.venv/bin/gnn-viz beliefs examples/native-controlled-action-1.json --out build/controlled
+uv sync --locked --python 3.14
+reports=$(mktemp -d)
+uv run --locked gnn-viz topology examples/thermometers.json --out "$reports/thermometers"
+uv run --locked gnn-viz trace examples/beacon-trace.json --out "$reports/beacon"
+uv run --locked gnn-viz beliefs examples/beacon-beliefs.json --out "$reports/beliefs"
+uv run --locked gnn-viz beliefs examples/native-controlled-action-1.json --out "$reports/controlled"
+printf 'Open %s/beacon/index.html\n' "$reports"
 ```
 
-Open `index.html` in each output directory. The routed beacon fixture contains four recorded deliveries over three logical ticks. A count marks each occupied tick and receiving port. The delivery table retains every contributor and the opaque lineage identifiers supplied by the coordinator.
+Choose a new output directory for each report. The renderer refuses to
+overwrite an existing directory. Compare the beacon's `figure.svg` with
+`deliveries.csv`. At tick one, `relay.observation` and `relay.prior`
+receive separate messages. The two rows explain why there are more
+deliveries than calls. Keep `manifest.json` beside the report.
 
 For verified coordinator runs, export only explicitly selected belief ports. Separate panels retain each publisher's state coordinates, and the input table shows zero-based observation and action indices when disclosed. For native controlled filtering, the action column identifies the transition into each step. [Export walkthrough](docs/usage.md)
 
