@@ -1,0 +1,11 @@
+{
+  "schema": "aii-readiness/v1",
+  "repo": "ActiveInferenceInstitute/gnn-viz",
+  "tier": "python-library",
+  "standard_version": "1.1.0",
+  "baseline": {
+    "commit": "12fa43c8bccc396a68eca239a21d58cb1a38bfb1",
+    "measured_at": "2026-12-15"
+  },
+  "waivers": []
+}
