@@ -1,5 +1,5 @@
 {
-  "host_baseline": "da3e2caf8b54ceae2a122af4acd8275be9ada9f2",
+  "host_baseline": "87351d5b018b2afe65f46b80ee9e84ed852bb02c",
   "host_repository": "ActiveInferenceInstitute/gnn-viz",
   "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
@@ -47,7 +47,7 @@
     "url": "https://github.com/ActiveInferenceInstitute/gnn-viz/blob/e751f89d80c50beb675455053b910375d66f1868/docs/usage.md"
   },
   "skills_source": {
-    "commit": "457569ea302bb8e776fa773e4202cda7a6b93f58",
+    "commit": "472c77a40b751349e09583bae328e5879249ee55",
     "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
