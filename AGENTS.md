@@ -30,3 +30,15 @@ PYTHONPATH=src "$(uv python find 3.14)" scripts/refresh_figures.py
   [reader boundary](.github/GNN.md) before replacing inputs. Review
   differences before regenerating figures with `--write`. A regenerated
   chart alone cannot establish a new inference result.
+
+## Read the Institute readiness results
+
+The viewer builds static reports. A rendering check can establish correspondence to the disclosed data while leaving the upstream inference unverified.
+
+The [readiness manifest](.aii/readiness.json) declares the Python library
+tier because the package does not operate a persistent HTTP service.
+Its baseline identifies the default commit examined before adoption.
+Keep the local commands above as the project checks. Record the candidate
+commit, interpreter, command, exit status, executed tests and skips together.
+A missing hosted check stays missing in the Institute report. The manifest
+grants no waivers and publishes no status.
