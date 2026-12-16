@@ -533,7 +533,12 @@ class ReportTests(unittest.TestCase):
     def test_trace_title_escapes_do_not_alias_delivery_ids(self):
         doc = json.loads((ROOT / "examples/beacon-trace.json").read_bytes())
         delivery = doc["deliveries"][0]
-        ids = ['delivery "<&>" é \v\ufffe', r'delivery "<&>" é \u000b\ufffe']
+        ids = [
+            r"\u200b\u202e\udb40\udc61",
+            'delivery "<&>" é \v\ufffe',
+            r'delivery "<&>" é \u000b\ufffe',
+            "\u200b\u202e\U000e0061",
+        ]
         doc["deliveries"] = [{**delivery, "id": ident} for ident in ids]
         source = self.base / "escaped.json"
         source.write_text(json.dumps(doc))
@@ -543,9 +548,11 @@ class ReportTests(unittest.TestCase):
         sources = ", ".join(delivery["sources"])
         self.assertEqual(
             mark.findtext("s:title", namespaces=NS),
-            f"{delivery['target']} at tick {delivery['tick']}: 2 deliveries. "
+            f"{delivery['target']} at tick {delivery['tick']}: 4 deliveries. "
+            rf'"\\u200b\\u202e\\udb40\\udc61" from {sources}; '
             rf'"delivery \"<&>\" é \u000b\ufffe" from {sources}; '
-            rf'"delivery \"<&>\" é \\u000b\\ufffe" from {sources}',
+            rf'"delivery \"<&>\" é \\u000b\\ufffe" from {sources}; '
+            rf'"\u200b\u202e\udb40\udc61" from {sources}',
         )
         self.assertEqual(
             json.loads(mark.get("data-deliveries")),

@@ -3,6 +3,7 @@
 import json
 import re
 from collections import defaultdict
+from unicodedata import category
 from xml.etree import ElementTree as ET
 
 from .beliefs import publisher_series
@@ -24,8 +25,14 @@ def _xml_text(value):
     return _XML_DISPLAY_ESCAPE.sub(lambda match: json.dumps(match[0])[1:-1], value)
 
 
-def _quoted_xml_text(value):
+def _delivery_id_label(value):
     escaped = _xml_text(value).replace('"', r'\"')
+    # Format controls are valid XML but can hide or reorder text in the title.
+    if not escaped.isascii():
+        escaped = "".join(
+            json.dumps(char)[1:-1] if category(char) == "Cf" else char
+            for char in escaped
+        )
     return f'"{escaped}"'
 
 
@@ -162,7 +169,7 @@ def trace_figure(tables):
             data_deliveries=json.dumps(deliveries, separators=(",", ":")),
         )
         detail = "; ".join(
-            f"{_quoted_xml_text(ident)} from {', '.join(sources)}"
+            f"{_delivery_id_label(ident)} from {', '.join(sources)}"
             for ident, sources in deliveries
         )
         element(mark, "title").text = (
