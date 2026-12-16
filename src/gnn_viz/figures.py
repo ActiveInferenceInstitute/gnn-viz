@@ -1,12 +1,32 @@
 """Accessible static SVGs derived from the corresponding table rows."""
 
-from collections import Counter, defaultdict
+import json
+import re
+from collections import defaultdict
 from xml.etree import ElementTree as ET
+
+from .beliefs import publisher_series
+from .records import delivery_cells
 
 INK = "#141414"
 MUTED = "#525252"
 TEAL = "#2e2e2e"
 PAPER = "#fafafa"
+
+# JSON-style escapes make forbidden code points and XML whitespace visible.
+# Escape literal backslashes too so every displayed identifier is reversible.
+_XML_DISPLAY_ESCAPE = re.compile(
+    r"\\|[^\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]"
+)
+
+
+def _xml_text(value):
+    return _XML_DISPLAY_ESCAPE.sub(lambda match: json.dumps(match[0])[1:-1], value)
+
+
+def _quoted_xml_text(value):
+    escaped = _xml_text(value).replace('"', r'\"')
+    return f'"{escaped}"'
 
 
 def element(parent, tag, **attrs):
@@ -93,10 +113,9 @@ def topology_figure(tables):
 
 
 def trace_figure(tables):
-    deliveries = tables[0].rows
-    count = Counter((row[1], row[0]) for row in deliveries)
-    ticks = sorted({r[0] for r in deliveries})
-    targets = sorted({r[1] for r in deliveries})
+    cells = delivery_cells(tables[0])
+    ticks = sorted({tick for _, tick in cells})
+    targets = sorted({target for target, _ in cells})
     left = max([150, *(10 * len(target) + 44 for target in targets)])
     step = max([70, *(11 * len(str(tick)) + 28 for tick in ticks)])
     width = max(620, left + step * len(ticks) + 35)
@@ -105,12 +124,12 @@ def trace_figure(tables):
         width,
         height,
         "Recorded deliveries by logical tick",
-        "Columns are observed logical ticks, spaced equally. Rows are receiving ports. Each numeral is the number of committed deliveries to that port at that tick. The deliveries table gives their IDs and sources.",
+        "Columns are observed logical ticks, spaced equally. Rows are receiving ports. Each numeral counts committed deliveries to that port at that tick. Mark descriptions and the deliveries table give their IDs and source ports. No probability values are disclosed.",
     )
     label(
         svg, 24, 66, "Observed ticks in order · numerals count deliveries", color=MUTED
     )
-    if not deliveries:
+    if not cells:
         label(svg, 24, 126, "No deliveries recorded.")
     for col, tick in enumerate(ticks):
         label(
@@ -130,12 +149,25 @@ def trace_figure(tables):
     # Draw only observed cells; sparse traces do not allocate a dense matrix.
     columns = {t: i for i, t in enumerate(ticks)}
     rows = {t: i for i, t in enumerate(targets)}
-    for (target, tick), value in sorted(count.items()):
+    for (target, tick), deliveries in sorted(cells.items()):
         x = left + columns[tick] * step + step // 2
         y = 131 + rows[target] * 44
+        value = len(deliveries)
         badge = max(30, len(str(value)) * 10 + 12)
-        mark = element(svg, "g", data_target=target, data_tick=tick)
-        element(mark, "title").text = f"{target} at tick {tick}: {value} deliveries."
+        mark = element(
+            svg,
+            "g",
+            data_target=target,
+            data_tick=tick,
+            data_deliveries=json.dumps(deliveries, separators=(",", ":")),
+        )
+        detail = "; ".join(
+            f"{_quoted_xml_text(ident)} from {', '.join(sources)}"
+            for ident, sources in deliveries
+        )
+        element(mark, "title").text = (
+            f"{target} at tick {tick}: {value} deliveries. {detail}"
+        )
         element(
             mark,
             "rect",
@@ -151,89 +183,54 @@ def trace_figure(tables):
 
 
 def belief_figure(table):
-    axis = table.columns[0]
-    grouped = {}
-    ticks = {}
-    for tick, state, value, *_ in table.rows:
-        grouped.setdefault(state, []).append((tick, value))
-        ticks.setdefault(tick, len(ticks))
-    left = max(138, 10 * max(len(x) for x in grouped) + 60)
-    step = max(96, 12 * max(len(str(t)) for t in ticks) + 30)
-    width = max(530, left + 70 + step * (len(ticks) - 1) + 70)
-    plot_width = width - left - 70
-    height = 115 + len(grouped) * 118
-    svg = canvas(
-        width,
-        height,
-        "Recorded state probabilities",
-        "Each panel has the same vertical scale, zero to one. Labeled points represent disclosed probabilities. Columns are equally spaced observations in the supplied order. The beliefs table retains full precision and source identity.",
-    )
-    label(
-        svg, 24, 65, f"{axis} order · common probability scale from 0 to 1", color=MUTED
-    )
-
-    def x_pos(tick):
-        if len(ticks) == 1:
-            return left + plot_width / 2
-        return left + (ticks[tick] / (len(ticks) - 1)) * plot_width
-
-    for tick in ticks:
-        label(svg, x_pos(tick), 93, str(tick), anchor="middle", weight="bold")
-    for i, (state, series) in enumerate(grouped.items()):
-        top = 121 + i * 118
-        label(svg, 24, top + 36, state, weight="bold")
-        for probability, y in [(1, top), (0, top + 65)]:
-            label(
-                svg, left - 17, y + 5, probability, anchor="end", color=MUTED, size=12
-            )
-            element(
-                svg,
-                "path",
-                d=f"M{left - 8} {y} H{width - 43}",
-                stroke="#bababa",
-                fill="none",
-            )
-        points = [(x_pos(t), top + 65 * (1 - p)) for t, p in series]
-        if len(points) > 1:
-            coords = " ".join(f"{x:.4f},{y:.4f}" for x, y in points)
-            element(
-                svg, "polyline", points=coords, stroke=TEAL, stroke_width=2, fill="none"
-            )
-        for (tick, value), (x, y) in zip(series, points, strict=True):
-            mark = element(
-                svg, "g", data_state=state, data_tick=tick, data_probability=value
-            )
-            element(mark, "title").text = f"{state}, {axis.lower()} {tick}: {value}"
-            element(mark, "circle", cx=x, cy=y, r=5, fill=TEAL)
-            label(
-                mark,
-                x,
-                y + 19 if value > 0.5 else y - 10,
-                f"{value:.3f}",
-                anchor="middle",
-                size=12,
-            )
-    return svg
+    return _publisher_figure(table, ())
 
 
 def trajectory_figure(tables):
     beliefs, inputs = tables
+    return _publisher_figure(beliefs, inputs.rows)
+
+
+def _state_lines(panel, state, series, points):
+    # A line across a gap would imply values where none were disclosed.
+    start = 0
+    for end in range(1, len(series) + 1):
+        if end < len(series) and series[end][0] == series[end - 1][0] + 1:
+            continue
+        if end - start > 1:
+            coords = " ".join(
+                f"{points[i][0]:.4f},{points[i][1]:.4f}" for i in range(start, end)
+            )
+            element(
+                panel,
+                "polyline",
+                points=coords,
+                data_state=state,
+                stroke=TEAL,
+                stroke_width=2,
+                fill="none",
+            )
+        start = end
+
+
+def _publisher_figure(beliefs, inputs):
     axis = beliefs.columns[0]
-    publishers = defaultdict(lambda: defaultdict(list))
+    publishers = publisher_series(beliefs)
+    source_labels = {source: _xml_text(source) for source in publishers}
+    state_labels = {}
+    for _, states in publishers.values():
+        for state in states:
+            if state not in state_labels:
+                state_labels[state] = _xml_text(state)
     contexts = defaultdict(list)
-    for tick, state, probability, source, _ in beliefs.rows:
-        publishers[source][state].append((tick, probability))
-    for tick, source, observation, action in inputs.rows:
+    for tick, source, observation, action in inputs:
         contexts[source].append((tick, observation, action))
-    ticks = sorted({row[0] for row in inputs.rows})
-    left = max(
-        152,
-        10 * max(len(state) for states in publishers.values() for state in states) + 60,
-    )
+    ticks = sorted({row[0] for row in beliefs.rows})
+    left = max(152, 10 * max(map(len, state_labels.values())) + 60)
     index_width = max(
         (
             len(str(value))
-            for row in inputs.rows
+            for row in inputs
             for value in row[2:]
             if isinstance(value, int)
         ),
@@ -243,58 +240,72 @@ def trajectory_figure(tables):
     width = max(
         620,
         left + step * (len(ticks) + 1),
-        max(len(source) for source in publishers) * 11 + 48,
+        max(map(len, source_labels.values())) * 11 + 48,
     )
-    height = 123 + sum(147 + 114 * len(states) for states in publishers.values())
+    top, heading_height = (123, 134) if inputs else (99, 78)
+    height = top + sum(
+        heading_height + 13 + 114 * len(states) for _, states in publishers.values()
+    )
+    description = (
+        "Each source has its own labeled panel. Equally spaced columns show ordered "
+        "indices. Each labeled state lane spans zero to one. Lines join only "
+        "consecutive indices for that source. An empty column means the source "
+        "has no sample. The beliefs table retains full precision."
+    )
+    subtitle = f"{axis} order · probability scale from 0 to 1"
+    if inputs:
+        description += (
+            " The input rows show zero-based indices. A dash marks an unavailable "
+            "index or the initial native step."
+        )
+        subtitle += " · input indices start at 0"
     svg = canvas(
         width,
         height,
-        "State probabilities and recorded inputs",
-        "Each publisher has its own labeled panel. Equally spaced columns represent ordered ticks or steps, and each probability lane spans zero to one. The input rows show zero-based indices. A dash marks an unavailable index or the initial native step, and an empty column means that publisher has no sample. The tables retain full precision.",
+        "State probabilities and recorded inputs"
+        if inputs
+        else "Recorded state probabilities",
+        description,
     )
     svg.set("style", f"--trajectory-width:{width}px")
     svg.set("data-layout", "trajectory")
-    label(
-        svg,
-        24,
-        66,
-        f"{axis} order · probability scale from 0 to 1 · input indices start at 0",
-        color=MUTED,
-    )
-    label(svg, 24, 89, "—  Input index unavailable or inapplicable", color=MUTED)
+    label(svg, 24, 66, subtitle, color=MUTED)
+    if inputs:
+        label(svg, 24, 89, "—  Input index unavailable or inapplicable", color=MUTED)
     positions = {
         tick: left + (column + 1) * (width - left) / (len(ticks) + 1)
         for column, tick in enumerate(ticks)
     }
-    y = 123
-    for source, states in publishers.items():
-        panel = element(svg, "g", data_source=source)
-        element(panel, "title").text = source
-        label(panel, 24, y + 17, source, weight="bold", size=19)
+    y = top
+    for ordinal, (source, (identity, states)) in enumerate(publishers.items()):
+        source_label = source_labels[source]
+        panel = element(svg, "g", data_source=source_label, data_source_sha256=identity)
+        element(panel, "title").text = source_label
+        label(panel, 24, y + 17, source_label, weight="bold", size=19)
         for tick, x in positions.items():
             label(panel, x, y + 45, tick, anchor="middle", weight="bold")
-        for lane, heading in enumerate(("Observation index", "Action index")):
-            center = y + 72 + lane * 28
-            label(panel, 24, center + 4, heading, color=MUTED, size=13)
-            for tick, observation, action in contexts[source]:
-                value = (observation, action)[lane]
-                mark = element(
-                    panel,
-                    "g",
-                    data_input=("observation", "action")[lane],
-                    data_tick=tick,
-                    data_index=value,
-                )
-                label(
-                    mark,
-                    positions[tick],
-                    center + 4,
-                    value if isinstance(value, int) else "—",
-                    anchor="middle",
-                    size=13,
-                )
-        y += 134
-        for state, series in states.items():
+        if inputs:
+            for lane, (index, heading) in enumerate(
+                (("observation", "Observation index"), ("action", "Action index"))
+            ):
+                center = y + 72 + lane * 28
+                label(panel, 24, center + 4, heading, color=MUTED, size=13)
+                for tick, observation, action in contexts[source]:
+                    value = observation if lane == 0 else action
+                    mark = element(
+                        panel, "g", data_input=index, data_tick=tick, data_index=value
+                    )
+                    label(
+                        mark,
+                        positions[tick],
+                        center + 4,
+                        value if isinstance(value, int) else "—",
+                        anchor="middle",
+                        size=13,
+                    )
+        y += heading_height
+        for raw_state, series in states.items():
+            state = state_labels[raw_state]
             label(panel, 24, y + 33, state, weight="bold")
             for probability, guide_y in ((1, y), (0, y + 62)):
                 label(
@@ -317,17 +328,7 @@ def trajectory_figure(tables):
                 (positions[tick], y + 62 * (1 - probability))
                 for tick, probability in series
             ]
-            if len(points) > 1:
-                coords = " ".join(f"{x:.4f},{row_y:.4f}" for x, row_y in points)
-                element(
-                    panel,
-                    "polyline",
-                    points=coords,
-                    data_state=state,
-                    stroke=TEAL,
-                    stroke_width=2,
-                    fill="none",
-                )
+            _state_lines(panel, state, series, points)
             for (tick, probability), (x, row_y) in zip(series, points, strict=True):
                 mark = element(
                     panel,
@@ -336,10 +337,18 @@ def trajectory_figure(tables):
                     data_tick=tick,
                     data_probability=probability,
                 )
-                element(
-                    mark, "title"
-                ).text = f"{source}, {state}, {axis.lower()} {tick}: {probability}"
-                element(mark, "circle", cx=x, cy=row_y, r=4.5, fill=TEAL)
+                element(mark, "title").text = (
+                    f"{source_label}, {state}, {axis.lower()} {tick}: {probability}"
+                )
+                if ordinal % 2:
+                    element(
+                        mark,
+                        "path",
+                        d=f"M{x} {row_y - 6} l6 6 -6 6 -6 -6 Z",
+                        fill=TEAL,
+                    )
+                else:
+                    element(mark, "circle", cx=x, cy=row_y, r=4.5, fill=TEAL)
                 label(
                     mark,
                     x,

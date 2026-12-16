@@ -67,6 +67,52 @@ class Beliefs(unittest.TestCase):
                     all(row["Model SHA-256"].startswith("sha256:") for row in rows)
                 )
 
+    def test_coincident_states_keep_distinct_svg_labels_and_identifiers(self):
+        doc = json.loads((ROOT / "examples/beacon-beliefs.json").read_text())
+        states = ["x\v", r"x\u000b"]
+        displayed = [r"x\u000b", r"x\\u000b"]
+        sample = doc["samples"][0]
+        doc["labels"] = states
+        doc["samples"] = [
+            {**sample, "tick": tick, "labels": states, "probabilities": [0.5, 0.5]}
+            for tick in (0, 1)
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.json"
+            source.write_text(json.dumps(doc))
+            report = Path(tmp) / "report"
+            render("beliefs", source, report)
+
+            rows = read_csv(report / "beliefs.csv")
+            self.assertEqual(
+                [(r["Tick"], r["State"], r["Probability"]) for r in rows],
+                [(tick, state, "0.5") for tick in ("0", "1") for state in states],
+            )
+            panel = ET.parse(report / "figure.svg").find("s:g[@data-source]", NS)
+            labels = [text.text for text in panel.findall("s:text", NS)]
+            for state in displayed:
+                self.assertIn(state, labels)
+            self.assertCountEqual(
+                [line.get("data-state") for line in panel.findall("s:polyline", NS)],
+                displayed,
+            )
+            self.assertCountEqual(
+                [
+                    (
+                        mark.get("data-tick"),
+                        mark.get("data-state"),
+                        mark.get("data-probability"),
+                        mark.findtext("s:title", namespaces=NS),
+                    )
+                    for mark in panel.findall("s:g[@data-state]", NS)
+                ],
+                [
+                    (tick, state, "0.5", f"{sample['source']}, {state}, tick {tick}: 0.5")
+                    for tick in ("0", "1")
+                    for state in displayed
+                ],
+            )
+
     def test_disallows_reordered_coordinates_invalid_mass_or_unsorted_time(self):
         old = json.loads((ROOT / "examples/beacon-beliefs.json").read_text())
         for key, value, reason in (
@@ -113,8 +159,15 @@ def simultaneous_series():
         "provenance": old["provenance"],
         "samples": [
             {**beacon, "observation": 0},
-            {**relay, "tick": 0, "labels": ["dim", "bright"], "action": 0},
+            {
+                **relay,
+                "tick": 0,
+                "labels": ["dim", "bright"],
+                "probabilities": beacon["probabilities"],
+                "action": 0,
+            },
             later,
+            {**later, "tick": 3, "probabilities": [0.4, 0.6]},
         ],
     }
 
@@ -132,7 +185,7 @@ class Trajectories(unittest.TestCase):
             source.write_text(json.dumps(doc))
             report = Path(tmp) / "report"
             manifest = render("beliefs", source, report)
-            self.assertEqual(manifest["rows"], {"beliefs": 6, "inputs": 3})
+            self.assertEqual(manifest["rows"], {"beliefs": 8, "inputs": 4})
             expected = {
                 (item["source"], item["tick"], state): value
                 for item in doc["samples"]
@@ -171,8 +224,36 @@ class Trajectories(unittest.TestCase):
                 },
                 expected,
             )
-            self.assertEqual(len(panels[0].findall("s:polyline", NS)), 2)
-            self.assertEqual(len(panels[1].findall("s:polyline", NS)), 0)
+            for panel, state, shape in zip(
+                panels, ("ringing", "bright"), ("circle", "path"), strict=True
+            ):
+                self.assertEqual(panel.find("s:text", NS).text, panel.get("data-source"))
+                mark = panel.find(f"s:g[@data-state='{state}'][@data-tick='0']", NS)
+                self.assertEqual(mark.get("data-probability"), "0.8")
+                self.assertIsNotNone(mark.find(f"s:{shape}", NS))
+                self.assertEqual(mark.find("s:text", NS).text, "0.800")
+            self.assertFalse(figure.findall(".//s:g[@data-tick='1']", NS))
+            self.assertFalse(panels[1].findall("s:g[@data-tick='2']", NS))
+            self.assertFalse(panels[1].findall("s:polyline", NS))
+            lines = panels[0].findall("s:polyline", NS)
+            self.assertCountEqual(
+                [line.get("data-state") for line in lines], ("quiet", "ringing")
+            )
+            for line in lines:
+                state = line.get("data-state")
+                circles = [
+                    panels[0].find(
+                        f"s:g[@data-state='{state}'][@data-tick='{tick}']/s:circle", NS
+                    )
+                    for tick in (2, 3)
+                ]
+                self.assertEqual(
+                    line.get("points").split(),
+                    [
+                        f"{float(circle.get('cx')):.4f},{float(circle.get('cy')):.4f}"
+                        for circle in circles
+                    ],
+                )
             inputs = read_csv(report / "inputs.csv")
             self.assertEqual(
                 [
@@ -183,6 +264,7 @@ class Trajectories(unittest.TestCase):
                     ("beacon.belief", "0", "0", "Not recorded"),
                     ("relay.belief", "0", "Not recorded", "0"),
                     ("beacon.belief", "2", "Not recorded", "Not recorded"),
+                    ("beacon.belief", "3", "Not recorded", "Not recorded"),
                 ],
             )
             self.assertEqual(
