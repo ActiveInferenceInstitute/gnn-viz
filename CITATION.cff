@@ -2,6 +2,8 @@ cff-version: 1.2.0
 message: "Please cite the version of gnn-viz used and retain the input and output digests from the report manifest."
 title: "gnn-viz"
 version: "2026.12.16"
+doi: "10.5281/zenodo.25308268"
+date-released: "2026-12-16"
 type: software
 authors:
   - name: "Active Inference Institute"
