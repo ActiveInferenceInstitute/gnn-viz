@@ -5,7 +5,7 @@
     "participants.csv": "3eda00edeb3c9aa263d394686fb324e116157840eb4bd5b9b5d2bc6d9ec21240",
     "routes.csv": "bc821a37d220cd6cd82c7c377e126cb0d1b8e6003829308d41e69f953ee6f884"
   },
-  "generator_version": "2026.12.12",
+  "generator_version": "2026.12.16",
   "input_schema": "gnn-topology/v1",
   "input_sha256": "a222fad4775b5a30c5e1344084be1aad8fcedb1ccc832670242857289ec8173f",
   "rows": {
