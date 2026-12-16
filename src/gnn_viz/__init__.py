@@ -1,3 +1,3 @@
 """Offline visualization of exported GNN records."""
 
-__version__ = "2026.12.12"
+__version__ = "2026.12.16"
