@@ -4,7 +4,7 @@
     "controlled-pair.csv": "6fed5efb05679caae35e84de8be89e40ea8b95476a98e8976ef78e348b6e4c08",
     "figures/controlled-pair.svg": "f1e318ec58ef7f668cd588e8047df4afe31405ccd522ac0cc0d6b14d5079f9df"
   },
-  "generator_version": "2026.12.12",
+  "generator_version": "2026.12.16",
   "inputs": {
     "native-controlled-action-0.json": "aa642b684b3b99805bc6f9c01ff9ffb3e7dc7fbb7dbc05b97f8532a8d55ee180",
     "native-controlled-action-1.json": "dc87668b1c214cd787f86d899d33cc0470a6ff78747b8506d610d2d67abd429b"
