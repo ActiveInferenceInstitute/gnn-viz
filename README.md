@@ -6,7 +6,7 @@ Render a Generalized Notation Notation routing topology, an exported coordinator
 
 ## Version 2026.12.16
 
-A report can preserve a delivery count while hiding which observations arrived. The [verification guide](docs/verification.md) compares reporting channels and traces plotted values back to CSV rows and the report manifest. Retain those digests when sharing a rendering.
+A report can preserve a delivery count while hiding which observations arrived. The [verification guide](docs/verification.md) compares reporting channels and traces plotted values back to CSV rows and the report manifest. Retain those digests when sharing a rendering. The six regenerated report manifests identify this renderer version. The [earlier manifests](https://github.com/ActiveInferenceInstitute/gnn-viz/tree/8d447a151ebca5ba990b03776df02520d7c14d18/docs/manuscript) record the same input and output digests. The native measurement receipts retain their original execution versions.
 
 ## Choose the input that answers your question
 

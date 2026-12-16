@@ -4,7 +4,7 @@
     "figure.svg": "5cd2d8c974c47f985eace06e3c04d61bdac7d38769004b6faed075a51a4e4fcc",
     "index.html": "de9c14f2771e23aa38a78a798beb8367bcbeb0cea5fa44f9d7a0db42dccfaaf6"
   },
-  "generator_version": "2026.12.12",
+  "generator_version": "2026.12.16",
   "input_schema": "gnn-belief-series/v1",
   "input_sha256": "f4651654c46e18b1cf0149e127d0f3b3cc3b0c2b3789c8ef38fe035881ab21fc",
   "rows": {
