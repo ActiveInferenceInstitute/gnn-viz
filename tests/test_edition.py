@@ -56,3 +56,17 @@ class Edition(unittest.TestCase):
                 row[k] = previous
         with self.assertRaises(ValueError):
             check_pair(self.pair, self.commit, "9" * 64)
+
+    def test_link_report_without_the_verdict_keys_is_a_value_error(self):
+        """A truncated report must fail the tool's contract, not raise KeyError."""
+        for side in ("tracked", "staged"):
+            row = self.pair[side]
+            for key in ("missing", "disallowed", "pages", "mode"):
+                previous = row.pop(key)
+                with self.subTest(side=side, key=key), self.assertRaises(ValueError):
+                    check_pair(self.pair, self.commit, "4" * 64)
+                row[key] = previous
+        pair = dict(self.pair)
+        del pair["mode"]
+        with self.assertRaises(ValueError):
+            check_pair(pair, self.commit, "4" * 64)
