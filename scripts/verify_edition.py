@@ -20,14 +20,18 @@ def require(value, message):
 
 
 def check_pair(pair, commit, html_digest):
-    require(pair["mode"] == "paired", "require both source and publication checks")
+    require(pair.get("mode") == "paired", "require both source and publication checks")
     for side, pages in (("tracked", GUIDES), ("staged", {"index.html"})):
         entry = pair[side]
-        require(entry["mode"] == side and entry["commit"] == commit, "mixed sources")
         require(
-            not entry["missing"] and not entry["disallowed"], f"{side} link failure"
+            entry.get("mode") == side and entry.get("commit") == commit,
+            "mixed sources",
         )
-        require(pages <= set(entry["pages"]), f"incomplete {side} scope")
+        require(
+            entry.get("missing") == [] and entry.get("disallowed") == [],
+            f"{side} link failure",
+        )
+        require(pages <= set(entry.get("pages", ())), f"incomplete {side} scope")
     require(pair["tracked"]["checked"] > 0, "no guide links checked")
     require(
         pair["staged"]["sha256"]["index.html"] == html_digest,
