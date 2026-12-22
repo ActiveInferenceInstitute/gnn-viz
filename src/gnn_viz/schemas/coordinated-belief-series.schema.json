@@ -53,7 +53,7 @@
         "probabilities": {
           "type": "array", "minItems": 1,
           "items": {"type": "number", "minimum": 0, "maximum": 1},
-          "description": "One probability per ordered label, with mass within 1e-8 of one."
+          "description": "One probability per ordered label, with mass within 1e-9 of one."
         },
         "observation": {"$ref": "#/$defs/index"},
         "action": {"$ref": "#/$defs/index"}
