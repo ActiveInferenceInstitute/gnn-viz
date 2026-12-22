@@ -42,7 +42,9 @@ Run `PYTHONPATH=src python3 scripts/refresh_figures.py` and
 The first checks all manuscript artifacts. The second recomputes the expected
 posterior divergence for every point and checks the [49 data rows](manuscript/erasure.csv)
 and all 147 plotted coordinates in the [figure](manuscript/figures/erasure.svg).
-The erasure column is a probability. The other columns are mutual information
+The erasure column is a probability, written as the exact rational the model uses
+(`1/100`, `1/4`) because the plotted values are exact hundredths; the same axis in
+`bounds.csv` is written as a decimal. The other columns are mutual information
 in nats. The fixed column refers to action zero. The independent and selective
 columns refer to action one. A recorded erasure represents a scheduled attempt.
 An absent row in a coordinator export does not supply this evidence.
