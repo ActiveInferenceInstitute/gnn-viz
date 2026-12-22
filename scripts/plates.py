@@ -70,13 +70,14 @@ def cover(deliveries):
     )
     counts = Counter(row[0] for row in deliveries.rows)
     text(page, 450, 177, "Four deliveries, three ticks", 50, PAPER, "middle", True)
-    for tick, count in sorted(counts.items()):
-        x = 174 + 276 * tick
+    palette = (CYAN, CORAL, GOLD)
+    for position, (tick, count) in enumerate(sorted(counts.items())):
+        x = 174 + 276 * position
         rule(page, x, 238, x, 771, "#505050")
         text(page, x, 816, f"TICK  {tick}", 23, PAPER, "middle", True)
         for j in range(count):
             y = 505 + 142 * (2 * j - count + 1)
-            color = (CYAN, CORAL, GOLD)[tick]
+            color = palette[position % len(palette)]
             for r in range(40, 164, 6):
                 element(
                     page,
@@ -149,13 +150,14 @@ def timeline(deliveries, calls, events):
     text(page, 44, 157, "Two inputs, one relay call", 44, bold=True)
     text(page, 44, 213, "Each filled circle marks a delivery to that port.", 26)
     counts = Counter(row[:2] for row in deliveries.rows)
-    for tick in range(3):
-        text(page, 433 + 163 * tick, 303, f"Tick {tick}", 25, VIOLET, "middle", True)
+    ticks = sorted({row[0] for row in deliveries.rows})
+    for position, tick in enumerate(ticks):
+        text(page, 433 + 163 * position, 303, f"Tick {tick}", 25, VIOLET, "middle", True)
     for i, (_, port, *_) in enumerate(deliveries.rows):
         y = 388 + 105 * i
         text(page, 44, y + 9, port, 26)
-        for tick in range(3):
-            x = 433 + 163 * tick
+        for position, tick in enumerate(ticks):
+            x = 433 + 163 * position
             n = counts[tick, port]
             element(
                 page,

@@ -9,7 +9,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from scripts.compare_controlled import comparison
-from scripts.plates import plates
+from scripts.plates import cover, plates, timeline
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
@@ -116,3 +116,30 @@ class PrintFigures(unittest.TestCase):
             self.assertEqual(m.get("data-action"), str(a))
             self.assertEqual(m.get("data-step"), str(step))
             self.assertEqual(float(m.get("width")), 600 * p)
+
+
+class WiderTickRange(unittest.TestCase):
+    """A reviewed fixture may carry more ticks than the retained case study."""
+
+    def table(self, rows):
+        return collections.namedtuple("Table", "rows")(rows)
+
+    def test_cover_indexes_the_palette_by_position(self):
+        rows = [(0, "a"), (1, "b"), (2, "a"), (3, "b")]
+        svg = cover(self.table(rows))
+        ticks = {mark.get("data-delivery") for mark in svg.findall(".//*[@data-delivery]")}
+        self.assertEqual(ticks, {"0", "1", "2", "3"})
+
+    def test_timeline_iterates_the_observed_ticks(self):
+        deliveries = self.table([(0, "outdoor", 1), (1, "indoor", 2), (3, "outdoor", 4)])
+        empty = self.table([])
+        svg = timeline(deliveries, empty, empty)
+        labels = [
+            node.text
+            for node in svg.iter()
+            if node.text and node.text.startswith("Tick ")
+        ]
+        self.assertEqual(labels, ["Tick 0", "Tick 1", "Tick 3"])
+        self.assertEqual(
+            len(svg.findall(".//*[@data-tick]")), 3 * len(deliveries.rows)
+        )
