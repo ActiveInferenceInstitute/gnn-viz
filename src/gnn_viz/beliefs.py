@@ -264,3 +264,16 @@ def trajectory_tables(doc):
             ),
         ),
     )
+
+
+def publisher_series(table):
+    """Group state lanes by publisher, keeping each port's bound model digest."""
+    publishers = {}
+    for tick, state, probability, source, identity in table.rows:
+        if source not in publishers:
+            publishers[source] = (identity, {})
+        states = publishers[source][1]
+        if state not in states:
+            states[state] = []
+        states[state].append((tick, probability))
+    return publishers

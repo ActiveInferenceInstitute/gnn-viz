@@ -2,6 +2,7 @@
 
 import json
 import re
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -183,3 +184,11 @@ def trace_tables(doc):
         ),
         Table("events", ("Sequence", "Kind"), tuple(sorted(events))),
     )
+
+
+def delivery_cells(table):
+    """Index exact delivery IDs and source ports by receiving port and tick."""
+    cells = defaultdict(list)
+    for tick, target, ident, sources, _, _ in table.rows:
+        cells[target, tick].append((ident, sources))
+    return cells
