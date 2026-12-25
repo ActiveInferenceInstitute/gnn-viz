@@ -25,6 +25,8 @@ Action zero always reports the reading. After action one a scheduled attempt pro
 * **Independent loss** erases every reading with probability $e$.
 * **Selective loss** erases only reading two, with conditional probability $e/(12/25)$. This rule is feasible for $0 \le e \le 12/25$.
 
+In the language of missing-data analysis [@rubin1976], the first rule ignores the value that is lost and the second depends on it.
+
 We use the predictive expected free energy convention with uniform preferences on the same four report symbols under both actions [@parr2019]. Write $H$ for entropy and $I$ for mutual information. The score in nats is
 
 $$
