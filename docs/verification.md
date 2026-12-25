@@ -22,7 +22,7 @@ Use `PYTHONPATH=src python scripts/refresh_figures.py` for an exact comparison o
 
 Run `PYTHONPATH=src python scripts/refresh_figures.py` from the checkout to check the [paired figure](manuscript/figures/controlled-pair.svg), [CSV](manuscript/controlled-pair.csv) and [two-input manifest](manuscript/controlled-pair-manifest.json). The [comparison](../scripts/compare_controlled.py) is specific to the two retained files. It checks their identities and common inputs before drawing either panel. Use `--write` only to regenerate the manuscript artifacts after reviewing an intentional change.
 
-The [model calculation](https://github.com/ActiveInferenceInstitute/gnn-models/blob/877efa8a54d7505b6e40d314e51fb50545ce92cc/docs/manuscript/03_results.md) gives the rational targets. The plotted points use the recorded floating-point values. Regenerating this comparison requires no native execution.
+The [model calculation](https://github.com/ActiveInferenceInstitute/gnn-models/blob/e69469592aac07fbae28b3168564b925dc3a0e54/docs/manuscript/03_results.md) gives the rational targets. The plotted points use the recorded floating-point values. Regenerating this comparison requires no native execution.
 
 ## Audit the print figures
 
@@ -30,7 +30,7 @@ The [illustrated guide](graphical-abstracts.md) maps each printed claim to a fix
 
 ## Reproduce a decision from the reporting channel
 
-The [controlled instrument](https://github.com/ActiveInferenceInstitute/gnn-models/blob/877efa8a54d7505b6e40d314e51fb50545ce92cc/src/gnn_models/data/controlled/controlled_observation.gnn.md)
+The [controlled instrument](https://github.com/ActiveInferenceInstitute/gnn-models/blob/e69469592aac07fbae28b3168564b925dc3a0e54/src/gnn_models/data/controlled/controlled_observation.gnn.md)
 defines the likelihood, transition tensor and initial state probabilities used in
 [the calculation](../scripts/erasure.py). The likelihood and transition entries are
 integer tenths. The transition axes are next state, previous state and control. Verify

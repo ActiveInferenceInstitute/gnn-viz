@@ -12,7 +12,7 @@
 
 A `gnn-belief-series/v2` comes from the coordinator's verified export. The `ports` field lists the exact output ports authorized for disclosure, and each listed port has at least one sample. Samples are sorted by tick and source. Publishers can share a tick, and each publisher keeps a stable source digest and its own ordered state coordinates. Positions use the ordered observed ticks, including sparse logical ticks. The run ID, workflow digest and journal digest appear with the report to identify the producer evidence. The offline renderer checks the exported fields and records the input digest. Journal verification belongs to the producer. [Coordinator series JSON Schema](../src/gnn_viz/schemas/coordinated-belief-series.schema.json)
 
-Coordinated v2 samples use the [producer’s probability check](https://github.com/ActiveInferenceInstitute/gnn-orchestrate/blob/7875815c05cf7e864e39b96fbd4f49ecad1e17b3/src/gnn_orchestrate/beliefs.py).
+Coordinated v2 samples use the [producer’s probability check](https://github.com/ActiveInferenceInstitute/gnn-orchestrate/blob/9d91ec7d607f40c1850270c58164e8c97e82747f/src/gnn_orchestrate/beliefs.py).
 Each number lies in [0, 1]. The absolute difference between the sum and
 one must be at most `1e-9`. Independent v1 and native records retain
 their existing `1e-8` tolerance. The viewer preserves the input values.

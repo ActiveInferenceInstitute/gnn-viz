@@ -12,7 +12,7 @@ Automated comparisons reconstruct these counts from the input JSON and match the
 
 A second run of the beacon demonstration supplied a verified export from two selected ports. It contains six state probabilities over three ticks. Although the run name recurs, the trace and selected export have different journal and workflow digests. We interpret the exports separately. The microphone assigns 0.8 to ringing after observation index 1. At tick one the optical relay reports 8/9 for ringing after its own observation index 1. At tick two the microphone receives and retains 8/9, and the export has no new observation index for that sample. Both sources declare the order quiet then ringing. The figure keeps the two source panels separate, including the relay's single point, and the six-row table gives the source digest for every state probability.
 
-![Quiet and ringing probabilities by publishing port and logical tick. The microphone has samples at ticks zero and two. The optical relay has a sample at tick one. The input rows show observation index 1 for the first sample from each publisher.](figures/beacon-selected-beliefs.svg){width=86%}
+![Quiet and ringing probabilities by publishing port and logical tick. The microphone (port beacon.belief) has samples at ticks zero and two. The optical relay (port relay.belief) has a sample at tick one. The input rows show observation index 1 for the first sample from each publisher.](figures/beacon-selected-beliefs.svg){width=86%}
 
 The independent one-step PyMDP receipt records approximately 0.8 and 0.2 at state indices zero and one. It supplies no semantic state names or temporal history. The viewer reports a single sample with those exact numeric coordinates and preserves the full floating-point values in the CSV.
 
@@ -47,7 +47,7 @@ $$ {#eq:attainable-information-interval}
 
 The lower bound in [@eq:attainable-information-interval] first meets the gain from reliable action zero at $(I_1(S;Y)-I_0(S;Y))/C$, about **9.03 percent**. Below it, action one wins for every allowed instrument. Above it, either action can win. For example, at ten percent an independent outage would still favor action one, while a device that conceals a particular mixture of readings zero and two would favor action zero.
 
-![Attainable information after action one for any allowed reporting rule. The lower edge crosses the reliable action at 9.03 percent loss. At 48 percent the range extends from 0.078066 to 0.213621 nats.](figures/bounds.svg)
+![Attainable information after action one for any allowed reporting rule. The lower edge crosses the reliable action at 9.03 percent loss. At 48 percent the range extends from 0.078066 to 0.213621 nats.](figures/bounds.svg){width=80%}
 
 ### Deriving the two sharp bounds
 
