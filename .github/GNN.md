@@ -5,7 +5,7 @@ execution receipts, coordinator traces and disclosed belief series. It has no
 runtime dependency on a GNN parser. Each retained receipt records the upstream
 reader used by its producer. For example, `core_revision` in the
 [controlled action 1 fixture](../examples/native-controlled-action-1.json)
-identifies [GNN v6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/574a43ed25670d52e1e6c0a8418ab25cb2f47041).
+identifies [GNN v6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/fe5f9cc0d717e71e3855e0029843da4cc98ef3d4).
 
 From this checkout, run the tests and render the two observations offline with
 Python 3.14 or 3.15.
