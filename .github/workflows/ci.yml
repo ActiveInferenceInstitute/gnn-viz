@@ -31,3 +31,16 @@ jobs:
           enable-cache: true
       - name: Run the local suite
         run: PYTHON="$(uv python find '${{ matrix.python-version }}')" ./run.sh
+      - name: Build distributions
+        run: uv build --python "$(uv python find '${{ matrix.python-version }}')"
+      - name: Render all report modes from installed wheel
+        run: |
+          python_bin="$(uv python find '${{ matrix.python-version }}')"
+          venv="${RUNNER_TEMP}/viz-wheel"
+          reports="${RUNNER_TEMP}/viz-reports"
+          uv venv --python "$python_bin" "$venv"
+          uv pip install --python "$venv/bin/python" dist/*.whl
+          rm -rf "$reports"
+          "$venv/bin/gnn-viz" topology examples/thermometers.json --out "$reports/topology"
+          "$venv/bin/gnn-viz" trace examples/beacon-trace.json --out "$reports/trace"
+          "$venv/bin/gnn-viz" beliefs examples/beacon-beliefs.json --out "$reports/beliefs"

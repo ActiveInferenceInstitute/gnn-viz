@@ -113,6 +113,83 @@ class Beliefs(unittest.TestCase):
                 ],
             )
 
+    def test_bidi_zero_width_and_c1_labels_cannot_hide_or_reorder(self):
+        doc = json.loads((ROOT / "examples/beacon-beliefs.json").read_text())
+        sample = doc["samples"][0]
+        states = ["ring\u202eing", "quiet\u200b", "c1\u0085"]
+        displayed = [r"ring\u202eing", r"quiet\u200b", r"c1\u0085"]
+        probabilities = [0.5, 0.3, 0.2]
+        doc["labels"] = states
+        doc["samples"] = [
+            {**sample, "tick": tick, "labels": states, "probabilities": probabilities}
+            for tick in (0, 1)
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.json"
+            source.write_text(json.dumps(doc))
+            report = Path(tmp) / "report"
+            render("beliefs", source, report)
+
+            rows = read_csv(report / "beliefs.csv")
+            self.assertEqual(
+                [row["State"] for row in rows],
+                [state for _ in (0, 1) for state in states],
+            )
+            svg_text = (report / "figure.svg").read_text()
+            for hidden in ("\u202e", "\u200b", "\u0085"):
+                self.assertNotIn(hidden, svg_text)
+            panel = ET.parse(report / "figure.svg").find("s:g[@data-source]", NS)
+            labels = [text.text for text in panel.findall("s:text", NS)]
+            self.assertCountEqual(
+                [value for value in labels if value in displayed], displayed
+            )
+            self.assertCountEqual(
+                [line.get("data-state") for line in panel.findall("s:polyline", NS)],
+                displayed,
+            )
+            self.assertCountEqual(
+                [
+                    (
+                        mark.get("data-tick"),
+                        mark.get("data-state"),
+                        mark.findtext("s:title", namespaces=NS),
+                    )
+                    for mark in panel.findall("s:g[@data-state]", NS)
+                ],
+                [
+                    (
+                        str(tick),
+                        state,
+                        f"{sample['source']}, {state}, tick {tick}: {probability}",
+                    )
+                    for tick in (0, 1)
+                    for state, probability in zip(
+                        displayed, probabilities, strict=True
+                    )
+                ],
+            )
+
+        native = json.loads((ROOT / "examples/native-pymdp.json").read_text())
+        native["model_id"] = "model\u202e\u200b\u0085"
+        displayed_source = r"model\u202e\u200b\u0085"
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "native.json"
+            source.write_text(json.dumps(native))
+            report = Path(tmp) / "report"
+            render("beliefs", source, report)
+
+            panel = ET.parse(report / "figure.svg").find("s:g[@data-source]", NS)
+            self.assertEqual(panel.get("data-source"), displayed_source)
+            self.assertEqual(
+                panel.findtext("s:title", namespaces=NS), displayed_source
+            )
+            self.assertEqual(panel.find("s:text", NS).text, displayed_source)
+            self.assertNotIn("\u202e", (report / "figure.svg").read_text())
+            self.assertEqual(
+                [row["Source"] for row in read_csv(report / "beliefs.csv")],
+                [native["model_id"]] * len(native["posterior"]),
+            )
+
     def test_disallows_reordered_coordinates_invalid_mass_or_unsorted_time(self):
         old = json.loads((ROOT / "examples/beacon-beliefs.json").read_text())
         for key, value, reason in (
