@@ -153,7 +153,8 @@ def timeline(deliveries, calls, events):
     ticks = sorted({row[0] for row in deliveries.rows})
     for position, tick in enumerate(ticks):
         text(page, 433 + 163 * position, 303, f"Tick {tick}", 25, VIOLET, "middle", True)
-    for i, (_, port, *_) in enumerate(deliveries.rows):
+    ports = list(dict.fromkeys(row[1] for row in deliveries.rows))
+    for i, port in enumerate(ports):
         y = 388 + 105 * i
         text(page, 44, y + 9, port, 26)
         for position, tick in enumerate(ticks):
@@ -190,8 +191,10 @@ def samples(doc):
     )
     text(page, 44, 153, "Who reported ringing?", 46, bold=True)
     text(page, 44, 210, "A separate export from another beacon run", 26)
-    for tick, port, _, labels, values, observation, _ in coordinated_samples(doc):
-        y = 303 + 188 * tick
+    for index, (tick, port, _, labels, values, observation, _) in enumerate(
+        coordinated_samples(doc)
+    ):
+        y = 303 + 188 * index
         text(page, 44, y, f"Tick {tick}    {port}", 26, bold=True)
         note = (
             "No observation recorded"

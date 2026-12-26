@@ -93,6 +93,7 @@ def topology_figure(tables):
         "Declared port routes",
         "Each row is a directed route. The source and target port names, delay and conditional flag are printed. Isolated participants appear in the participant table.",
     )
+    svg.set("style", f"--figure-width:{width}px")
     label(svg, 24, 74, "Output port", color=MUTED, weight="bold")
     label(svg, left + 186, 74, "Input port", color=MUTED, weight="bold")
     if not routes:
@@ -140,6 +141,7 @@ def trace_figure(tables):
         "Recorded deliveries by logical tick",
         "Columns are observed logical ticks, spaced equally. Rows are receiving ports. Each numeral counts committed deliveries to that port at that tick. Mark descriptions and the deliveries table give their IDs and source ports. No probability values are disclosed.",
     )
+    svg.set("style", f"--figure-width:{width}px")
     label(
         svg, 24, 66, "Observed ticks in order · numerals count deliveries", color=MUTED
     )

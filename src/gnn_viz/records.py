@@ -26,7 +26,10 @@ def unique_object(pairs):
 def read_document(path):
     raw = Path(path).read_bytes()
     doc = json.loads(raw, object_pairs_hook=unique_object)
-    json.dumps(doc, allow_nan=False)
+    try:
+        json.dumps(doc, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("input contains unpaired Unicode surrogate") from None
     expect(isinstance(doc, dict), "input must be a JSON object")
     return raw, doc
 

@@ -1,6 +1,6 @@
 # Offline visual inspection of GNN routes, deliveries and belief trajectories
 
-**Preprint** · [DOI 10.5281/zenodo.25644693](https://doi.org/10.5281/zenodo.25644693)
+**Preprint** · [DOI 10.5281/zenodo.25662399](https://doi.org/10.5281/zenodo.25662399)
 
 [Graphical abstracts](../graphical-abstracts.md) · [Abstract](00_abstract.md) · [Question](01_question.md) · [Methods](02_methods.md) · [Results](03_results.md) · [Limitations](04_limitations.md)
 

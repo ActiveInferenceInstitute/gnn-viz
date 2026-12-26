@@ -12,6 +12,7 @@ from gnn_viz.records import expect, read_document
 def derive(workflow_file, replay_file):
     _, workflow = read_document(workflow_file)
     _, replay = read_document(replay_file)
+    root = Path(workflow_file).parent.resolve()
     expect(
         replay["integrity"] == "verified" and replay["state"] == "completed",
         "expected a verified, completed beacon replay",
@@ -27,7 +28,22 @@ def derive(workflow_file, replay_file):
         part = parts[name]
         contract = part["ports"]["belief"]
         model = part["model"]
-        raw = (workflow_file.parent / model["source"]).read_bytes()
+        source = model["source"]
+        expect(
+            isinstance(source, str) and source,
+            "model source must be a nonempty relative path",
+        )
+        relative = Path(source)
+        expect(
+            not relative.is_absolute(),
+            "model source must be relative to the workflow directory",
+        )
+        resolved = (root / relative).resolve()
+        expect(
+            resolved.is_relative_to(root),
+            "model source escapes the workflow directory",
+        )
+        raw = resolved.read_bytes()
         identity = "sha256:" + hashlib.sha256(raw).hexdigest()
         expect(
             identity == model["sha256"] and contract["axes"] == ["state"],

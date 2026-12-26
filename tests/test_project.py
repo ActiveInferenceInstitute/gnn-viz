@@ -130,7 +130,7 @@ class ProjectMetadata(unittest.TestCase):
     def test_root_readme_links_the_preprint(self):
         readme = (ROOT / "README.md").read_text()
         self.assertIn(
-            "**Preprint** · [DOI 10.5281/zenodo.25644693](https://doi.org/10.5281/zenodo.25644693) · [Methods manuscript](docs/manuscript/README.md)",
+            "**Preprint** · [DOI 10.5281/zenodo.25662399](https://doi.org/10.5281/zenodo.25662399) · [Methods manuscript](docs/manuscript/README.md)",
             readme,
         )
 

@@ -9,7 +9,7 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from scripts.compare_controlled import comparison
-from scripts.plates import cover, plates, timeline
+from scripts.plates import cover, plates, samples, timeline
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
@@ -140,6 +140,70 @@ class WiderTickRange(unittest.TestCase):
             if node.text and node.text.startswith("Tick ")
         ]
         self.assertEqual(labels, ["Tick 0", "Tick 1", "Tick 3"])
+        marks = svg.findall(".//*[@data-tick]")
+        self.assertEqual(len(marks), 3 * 2)
         self.assertEqual(
-            len(svg.findall(".//*[@data-tick]")), 3 * len(deliveries.rows)
+            collections.Counter(mark.get("data-port") for mark in marks),
+            {"outdoor": 3, "indoor": 3},
         )
+        self.assertEqual(len({mark.get("cy") for mark in marks}), 2)
+
+    def test_repeated_port_shares_one_timeline_row(self):
+        deliveries = self.table(
+            [(tick, "outdoor", tick) for tick in (100, 250, 400)]
+        )
+        empty = self.table([])
+        svg = timeline(deliveries, empty, empty)
+        labels = [
+            node.text
+            for node in svg.iter()
+            if node.text and node.text.startswith("Tick ")
+        ]
+        self.assertEqual(labels, ["Tick 100", "Tick 250", "Tick 400"])
+        marks = svg.findall(".//*[@data-tick]")
+        self.assertEqual(len(marks), 3)
+        self.assertEqual({mark.get("data-port") for mark in marks}, {"outdoor"})
+        self.assertEqual({mark.get("cy") for mark in marks}, {"388"})
+        self.assertEqual(
+            {mark.get("cx") for mark in marks}, {"433", "596", "759"}
+        )
+
+    def test_samples_fit_high_noncontiguous_ticks_within_viewbox(self):
+        ticks = (90, 240, 430)
+        doc = {
+            "schema": "gnn-belief-series/v2",
+            "ports": ["beacon.belief"],
+            "provenance": {
+                "run_id": "beacon-run",
+                "journal_sha256": "sha256:" + "a" * 64,
+                "workflow_sha256": "sha256:" + "b" * 64,
+            },
+            "samples": [
+                {
+                    "tick": tick,
+                    "source": "beacon.belief",
+                    "source_sha256": "sha256:" + "c" * 64,
+                    "labels": ["quiet", "ringing"],
+                    "probabilities": probabilities,
+                }
+                for tick, probabilities in zip(
+                    ticks,
+                    ([0.2, 0.8], [0.5, 0.5], [0.8, 0.2]),
+                    strict=True,
+                )
+            ],
+        }
+        svg = samples(doc)
+        bars = svg.findall(".//*[@data-probability]")
+        self.assertEqual(len(bars), 6)
+        self.assertEqual(
+            [mark.get("data-tick") for mark in bars[::2]],
+            [str(tick) for tick in ticks],
+        )
+        for mark in bars:
+            top = float(mark.get("y"))
+            self.assertGreaterEqual(top, 0)
+            self.assertLessEqual(top + float(mark.get("height")), 960)
+        texts = [node.text for node in svg.iter() if node.text]
+        for tick in ticks:
+            self.assertIn(f"Tick {tick}    beacon.belief", texts)
