@@ -159,7 +159,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         manifest = render(args.kind, args.source, args.out)
-    except (OSError, ValueError, OverflowError) as exc:
+    except (OSError, ValueError, OverflowError, RecursionError) as exc:
         print(str(exc), file=sys.stderr)
         return 2
     print(json.dumps(manifest, sort_keys=True))

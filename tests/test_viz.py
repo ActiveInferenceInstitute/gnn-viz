@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -647,7 +648,48 @@ class ReportTests(unittest.TestCase):
             self.assertFalse(call.stdout)
             self.assertTrue(call.stderr)
 
+    def test_deeply_nested_json_exits_as_validation_error(self):
+        source = self.base / "deep.json"
+        source.write_text('{"schema":' + "[" * 5000 + "]" * 5000 + "}")
+        out = self.base / "deep"
+        call = subprocess.run(
+            [sys.executable, "-m", "gnn_viz", "trace", source, "--out", out],
+            check=False,
+            capture_output=True,
+        )
+        self.assertEqual(call.returncode, 2)
+        self.assertFalse(out.exists())
+        self.assertFalse(call.stdout)
+        self.assertTrue(call.stderr)
+
     def test_manuscript_figures_and_manifests_match_pinned_fixture(self):
         subprocess.run(
             [sys.executable, ROOT / "scripts/refresh_figures.py"], check=True
         )
+
+
+class InterpreterGuard(unittest.TestCase):
+    def test_run_sh_rejects_unsupported_python_when_optimized(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            script = root / "run.sh"
+            script.write_bytes((ROOT / "run.sh").read_bytes())
+            (root / "tests").mkdir()
+            (root / "sitecustomize.py").write_text(
+                "import sys\nsys.version_info = (3, 13, 0)\n"
+            )
+            env = {
+                **os.environ,
+                "PYTHON": sys.executable,
+                "PYTHONOPTIMIZE": "1",
+                "PYTHONPATH": str(root),
+            }
+            call = subprocess.run(
+                ["sh", script],
+                check=False,
+                capture_output=True,
+                text=True,
+                env=env,
+            )
+            self.assertNotEqual(call.returncode, 0)
+            self.assertIn("select Python 3.14 or 3.15 through PYTHON", call.stderr)

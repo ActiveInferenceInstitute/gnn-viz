@@ -14,25 +14,32 @@ MUTED = "#525252"
 TEAL = "#2e2e2e"
 PAPER = "#fafafa"
 
-# JSON-style escapes make forbidden code points and XML whitespace visible.
-# Escape literal backslashes too so every displayed identifier is reversible.
+# JSON-style escapes make forbidden, whitespace, format and control code points
+# visible. Escape literal backslashes too so every displayed identifier is
+# reversible.
 _XML_DISPLAY_ESCAPE = re.compile(
     r"\\|[^\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]"
 )
 
 
-def _xml_text(value):
-    return _XML_DISPLAY_ESCAPE.sub(lambda match: json.dumps(match[0])[1:-1], value)
+def _visible_text(value):
+    escaped = _XML_DISPLAY_ESCAPE.sub(
+        lambda match: json.dumps(match[0])[1:-1], value
+    )
+    return "".join(
+        (
+            f"\\u{ord(char):04x}"
+            if ord(char) < 0x80
+            else json.dumps(char)[1:-1]
+        )
+        if category(char) in ("Cc", "Cf") or 0x80 <= ord(char) <= 0x9F
+        else char
+        for char in escaped
+    )
 
 
 def _delivery_id_label(value):
-    escaped = _xml_text(value).replace('"', r'\"')
-    # Format controls are valid XML but can hide or reorder text in the title.
-    if not escaped.isascii():
-        escaped = "".join(
-            json.dumps(char)[1:-1] if category(char) == "Cf" else char
-            for char in escaped
-        )
+    escaped = _visible_text(value).replace('"', r'\"')
     return f'"{escaped}"'
 
 
@@ -223,12 +230,12 @@ def _state_lines(panel, state, series, points):
 def _publisher_figure(beliefs, inputs):
     axis = beliefs.columns[0]
     publishers = publisher_series(beliefs)
-    source_labels = {source: _xml_text(source) for source in publishers}
+    source_labels = {source: _visible_text(source) for source in publishers}
     state_labels = {}
     for _, states in publishers.values():
         for state in states:
             if state not in state_labels:
-                state_labels[state] = _xml_text(state)
+                state_labels[state] = _visible_text(state)
     contexts = defaultdict(list)
     for tick, source, observation, action in inputs:
         contexts[source].append((tick, observation, action))
