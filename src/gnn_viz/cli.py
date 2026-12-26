@@ -66,6 +66,7 @@ body{margin:auto;max-width:70rem;padding:clamp(.8rem,3vw,2.4rem)}
 h1{font-size:clamp(2rem,5vw,3rem)}h2{margin:.5rem 0}section{margin:2rem 0}
 .scroll{overflow:auto;max-width:100%;margin-top:1rem}svg{display:block;min-width:36rem;width:100%}
 svg[data-layout="trajectory"]{min-width:var(--trajectory-width)}
+svg[style*="--figure-width"]{min-width:var(--figure-width)}
 table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid #9eafa9}
 caption{text-align:left;font-weight:bold;margin:.5rem 0}a{color:#07564c}code{overflow-wrap:anywhere}.scroll:focus{outline:2px solid #106756}
 dt{font-weight:bold}dd{margin:0 0 .5rem}a:focus-visible{outline:2px solid #106756;outline-offset:3px}

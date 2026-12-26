@@ -2,7 +2,7 @@
   "files": {
     "beliefs.csv": "dcfb40c9791c2cbafc20ff244efc8c36004607b967bd64971c159d91701256e1",
     "figure.svg": "d38b474ebc6338fd721b970f9d5114e739621029c2cb6bdd82ad40279a2247f7",
-    "index.html": "93291a046cbeeb04ce1dfcf0d4f0f256d7411928614d428d98d1a5603d2c0805"
+    "index.html": "2e58e11b4ca15693e274e99fd69477a34242bf5967212ec02c6acebbb6fbb193"
   },
   "generator_version": "2026.12.16",
   "input_schema": "gnn-belief-series/v1",
