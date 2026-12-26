@@ -226,6 +226,78 @@ class Beliefs(unittest.TestCase):
             with self.subTest(edit=edit), self.assertRaisesRegex(ValueError, reason):
                 belief_table({**old, **edit})
 
+    def test_native_receipt_uses_disclosed_observation_index(self):
+        doc = json.loads((ROOT / "examples/native-pymdp.json").read_text())
+        self.assertEqual(doc["observation"], 0)
+        doc["observation"] = 3
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "native.json"
+            source.write_text(json.dumps(doc))
+            report = Path(tmp) / "report"
+            render("beliefs", source, report)
+
+            rows = read_csv(report / "beliefs.csv")
+            self.assertEqual({row["Sample"] for row in rows}, {"3"})
+            svg = ET.parse(report / "figure.svg")
+            marks = svg.findall(".//s:g[@data-state]", NS)
+            self.assertEqual({mark.attrib.get("data-tick") for mark in marks}, {"3"})
+            for mark in marks:
+                self.assertIn("sample 3", mark.findtext("s:title", namespaces=NS))
+            html = (report / "index.html").read_text()
+            self.assertIn("<td>3</td>", html)
+
+    def test_native_receipt_requires_nonnegative_observation(self):
+        original = json.loads((ROOT / "examples/native-pymdp.json").read_text())
+        for label, present, value in (
+            ("missing", False, None),
+            ("negative", True, -1),
+            ("boolean", True, True),
+            ("fraction", True, 1.5),
+            ("text", True, "0"),
+        ):
+            doc = deepcopy(original)
+            if present:
+                doc["observation"] = value
+            else:
+                doc.pop("observation")
+            with (
+                self.subTest(case=label),
+                self.assertRaisesRegex(ValueError, "observation"),
+            ):
+                belief_table(doc)
+        for label, present, value in (
+            ("missing", False, None),
+            ("negative", True, -1),
+            ("boolean", True, True),
+        ):
+            doc = deepcopy(original)
+            if present:
+                doc["observation"] = value
+            else:
+                doc.pop("observation")
+            with tempfile.TemporaryDirectory() as tmp:
+                source = Path(tmp) / "native.json"
+                source.write_text(json.dumps(doc))
+                out = Path(tmp) / "report"
+                call = subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "gnn_viz",
+                        "beliefs",
+                        source,
+                        "--out",
+                        out,
+                    ],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(call.returncode, 2, label)
+                self.assertIn("observation", call.stderr)
+                self.assertFalse(out.exists())
+                self.assertFalse(call.stdout)
+
 
 def simultaneous_series():
     old = json.loads((ROOT / "examples/beacon-beliefs.json").read_text())
@@ -455,3 +527,54 @@ class Trajectories(unittest.TestCase):
         ):
             with self.subTest(edit=edit), self.assertRaisesRegex(ValueError, reason):
                 trajectory_tables({**old, **edit})
+
+    def test_controlled_receipt_requires_model_identity(self):
+        original = json.loads(
+            (ROOT / "examples/native-controlled-action-1.json").read_text()
+        )
+        for label, present, value in (
+            ("missing", False, None),
+            ("empty", True, ""),
+            ("nonstring", True, 7),
+        ):
+            doc = deepcopy(original)
+            if present:
+                doc["model_id"] = value
+            else:
+                doc.pop("model_id")
+            with (
+                self.subTest(case=label),
+                self.assertRaisesRegex(ValueError, "model_id"),
+            ):
+                trajectory_tables(doc)
+        for label, present, value in (
+            ("missing", False, None),
+            ("empty", True, ""),
+        ):
+            doc = deepcopy(original)
+            if present:
+                doc["model_id"] = value
+            else:
+                doc.pop("model_id")
+            with tempfile.TemporaryDirectory() as tmp:
+                source = Path(tmp) / "controlled.json"
+                source.write_text(json.dumps(doc))
+                out = Path(tmp) / "report"
+                call = subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "gnn_viz",
+                        "beliefs",
+                        source,
+                        "--out",
+                        out,
+                    ],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertEqual(call.returncode, 2, label)
+                self.assertIn("model_id", call.stderr)
+                self.assertFalse(out.exists())
+                self.assertFalse(call.stdout)

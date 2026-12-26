@@ -21,6 +21,11 @@ from .figures import (
 )
 from .records import read_document, topology_tables, trace_tables
 
+# Spreadsheet applications can evaluate string cells that begin with a formula
+# marker or an initial control character. Prefix those cells with an apostrophe
+# in CSV downloads so the original text remains visible and is treated as text.
+CSV_FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r", "\n")
+
 
 def cell(value):
     if isinstance(value, tuple):
@@ -28,11 +33,17 @@ def cell(value):
     return str(value)
 
 
+def csv_cell(value):
+    if isinstance(value, str) and value.startswith(CSV_FORMULA_PREFIXES):
+        return "'" + value
+    return cell(value)
+
+
 def csv_bytes(table):
     out = io.StringIO(newline="")
     writer = csv.writer(out)
     writer.writerow(table.columns)
-    writer.writerows([cell(value) for value in row] for row in table.rows)
+    writer.writerows([csv_cell(value) for value in row] for row in table.rows)
     return out.getvalue().encode()
 
 

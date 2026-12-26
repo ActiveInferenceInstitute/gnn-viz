@@ -10,7 +10,7 @@
 
 ## Reproduce the illustrated evidence
 
-Check the [source fixtures](../../examples/README.md) and [verification procedure](../verification.md) before rendering. Run `PYTHONPATH=src python3 scripts/refresh_figures.py` with Python 3.14 or 3.15 from the repository root. The script checks the five opening images and the retained report artifacts without contacting a live coordinator or backend.
+Check the [source fixtures](../../examples/README.md) and [verification procedure](../verification.md) before rendering. Run `PYTHONPATH=src "$(uv python find 3.14)" scripts/refresh_figures.py` with Python 3.14 or 3.15 from the repository root. The script checks the five opening images and the retained report artifacts without contacting a live coordinator or backend.
 
 Each report identifies its inputs and outputs. [Topology](topology-manifest.json) · [Trace](beacon-manifest.json) · [Original beliefs](beliefs-manifest.json) · [Selected beliefs](selected-beliefs-manifest.json) · [Native filter](controlled-beliefs-manifest.json) · [Paired inputs](controlled-pair-manifest.json) · [Paired probabilities](controlled-pair.csv)
 
@@ -47,7 +47,7 @@ uv run --project "$STANDARD" --frozen python "$STANDARD/scripts/check_document_l
   --renderer "research_paper.py build" --paired-guide README.md \
   --paired-guide docs/verification.md --paired-guide docs/manuscript/README.md \
   index.html >build/paper-links.json
-python3 scripts/verify_edition.py build/paper build/paper-links.json
+"$(uv python find 3.14)" scripts/verify_edition.py build/paper build/paper-links.json
 ```
 
 A staged page can have zero local paths because every SVG is embedded.

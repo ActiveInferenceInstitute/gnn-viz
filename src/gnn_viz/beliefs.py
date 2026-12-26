@@ -79,6 +79,7 @@ def native(doc):
     )
     model = string(doc.get("model_id"), "model_id")
     identity = sha(doc.get("source_sha256"))
+    observation = natural(doc.get("observation"), "observation")
     posterior = doc.get("posterior")
     expect(isinstance(posterior, list), "native receipt needs a posterior array")
     values = vector(posterior, len(posterior))
@@ -104,7 +105,8 @@ def native(doc):
         "native output digest mismatch",
     )
     return "Sample", [
-        (0, f"state[{i}]", value, model, identity) for i, value in enumerate(values)
+        (observation, f"state[{i}]", value, model, identity)
+        for i, value in enumerate(values)
     ]
 
 
@@ -189,7 +191,7 @@ def controlled_samples(doc):
         and doc.get("operation") == "categorical-controlled-filter",
         "controlled receipt must record a passed categorical-controlled-filter",
     )
-    source = string(doc.get("model_id", "Native model"), "model_id")
+    source = string(doc.get("model_id"), "model_id")
     identity = sha(doc.get("source_sha256"))
     sha(doc.get("record_sha256"))
     if "catalog_sha256" in doc:

@@ -48,3 +48,31 @@ jobs:
           "$venv/bin/gnn-viz" topology examples/thermometers.json --out "$reports/topology"
           "$venv/bin/gnn-viz" trace examples/beacon-trace.json --out "$reports/trace"
           "$venv/bin/gnn-viz" beliefs examples/beacon-beliefs.json --out "$reports/beliefs"
+          "$venv/bin/gnn-viz" beliefs examples/beacon-selected-beliefs.json --out "$reports/coordinated"
+          "$venv/bin/gnn-viz" beliefs examples/native-controlled-action-1.json --out "$reports/controlled"
+          "$venv/bin/gnn-viz" beliefs examples/native-pymdp.json --out "$reports/native"
+          "$venv/bin/python" - <<'PY'
+          from importlib.resources import files
+          names = ("belief-series.schema.json", "coordinated-belief-series.schema.json")
+          root = files("gnn_viz").joinpath("schemas")
+          missing = [name for name in names if not (root / name).is_file()]
+          if missing:
+              raise SystemExit(f"missing packaged schemas: {missing}")
+          PY
+      - name: Smoke the built source distribution
+        run: |
+          python_bin="$(uv python find '${{ matrix.python-version }}')"
+          venv="${RUNNER_TEMP}/viz-sdist"
+          reports="${RUNNER_TEMP}/viz-sdist-reports"
+          uv venv --python "$python_bin" "$venv"
+          uv pip install --python "$venv/bin/python" dist/*.tar.gz
+          rm -rf "$reports"
+          "$venv/bin/gnn-viz" beliefs examples/native-pymdp.json --out "$reports/native"
+          "$venv/bin/python" - <<'PY'
+          from importlib.resources import files
+          names = ("belief-series.schema.json", "coordinated-belief-series.schema.json")
+          root = files("gnn_viz").joinpath("schemas")
+          missing = [name for name in names if not (root / name).is_file()]
+          if missing:
+              raise SystemExit(f"missing packaged schemas: {missing}")
+          PY

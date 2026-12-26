@@ -1,5 +1,7 @@
 # gnn-viz
 
+**Preprint** · [DOI 10.5281/zenodo.25644693](https://doi.org/10.5281/zenodo.25644693) · [Methods manuscript](docs/manuscript/README.md)
+
 **Cite v2026.12.16** · [Version DOI 10.5281/zenodo.25308268](https://doi.org/10.5281/zenodo.25308268) · [All versions](https://doi.org/10.5281/zenodo.25308267) · [Source and Python packages](https://github.com/ActiveInferenceInstitute/gnn-viz/releases/tag/v2026.12.16)
 
 Render a Generalized Notation Notation routing topology, an exported coordinator trace, or an explicitly disclosed belief trajectory on Linux. Each report includes an offline HTML page, an accessible SVG, CSV tables and a manifest. The renderer has no runtime dependencies and supports Python 3.14 and 3.15. A browser can open the generated report directly from disk.

@@ -9,7 +9,7 @@ gnn-orchestrate --db runs.sqlite trace beacon-run > beacon-trace.json
 gnn-viz trace beacon-trace.json --out reports/beacon-run
 ```
 
-Use the HTML report for reading and the CSV downloads for analysis. The standalone SVG includes titles and descriptions. The HTML includes each full table with column headings. On narrow viewports the table and figure regions scroll independently and accept keyboard focus. A downloaded report can be viewed from a local file without a server or external fonts. [Input and output formats](formats.md)
+Use the HTML report for reading and the CSV downloads for analysis. The standalone SVG includes titles and descriptions. The HTML includes each full table with column headings. On narrow viewports the table and figure regions scroll independently and accept keyboard focus. A downloaded report can be viewed from a local file without a server or external fonts. CSV downloads prefix string cells that begin with `=`, `+`, `-`, `@`, a tab, a carriage return or a line feed with a single apostrophe (`'`) so spreadsheet applications treat them as text; numeric cells, JSON-encoded array cells and the verbatim HTML and SVG text are unchanged. [Input and output formats](formats.md)
 
 To disclose selected beliefs from the same run, name each output port. The coordinator verifies the retained run before it writes the series. Add `--include-inputs` to disclose the validated categorical input indices wherever the selected publisher recorded them. Choose the ports and inputs appropriate for your audience before sharing the export.
 
