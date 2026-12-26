@@ -10,3 +10,14 @@ authors:
 license: Apache-2.0
 repository-code: "https://github.com/ActiveInferenceInstitute/gnn-viz"
 abstract: "An offline renderer for Generalized Notation Notation routes, run traces, and explicitly disclosed belief trajectories."
+references:
+  - type: unpublished
+    title: "Offline visual inspection of GNN routes, deliveries and belief trajectories"
+    authors:
+      - family-names: Friedman
+        given-names: Daniel Ari
+        orcid: "https://orcid.org/0000-0001-6232-9096"
+        affiliation: Active Inference Institute
+    year: 2026
+    doi: "10.5281/zenodo.25644693"
+    notes: Preprint that describes this software.
