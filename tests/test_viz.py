@@ -8,11 +8,13 @@ import sys
 import tempfile
 import unittest
 from collections import Counter, defaultdict
+from copy import deepcopy
 from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from gnn_viz.cli import render
+from gnn_viz.beliefs import belief_table, trajectory_tables
+from gnn_viz.cli import cell, csv_cell, render
 from gnn_viz.records import topology_tables, trace_tables
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,6 +94,191 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(resources.inline_scripts, 0)
         self.assertTrue(all((output / item).is_file() for item in resources.refs))
         return json.loads(source.read_bytes()), output, ET.parse(output / "figure.svg")
+
+    def test_csv_formula_cells_are_neutralized_while_html_and_svg_keep_them(self):
+        doc = json.loads((ROOT / "examples/beacon-trace.json").read_bytes())
+        template = doc["deliveries"][0]
+        ids = ["=1+1", "+sum", "-2", "@cmd"]
+        doc["deliveries"] = [
+            {
+                **template,
+                "id": ident,
+                "tick": index,
+                "source": "beacon.belief",
+                "sources": ["beacon.belief"],
+            }
+            for index, ident in enumerate(ids)
+        ]
+        source = self.base / "formula.json"
+        source.write_text(json.dumps(doc))
+        out = self.base / "formula"
+        render("trace", source, out)
+
+        with (out / "deliveries.csv").open(newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual([row["Delivery"] for row in rows], ["'" + i for i in ids])
+        resources = HTMLResources()
+        resources.feed((out / "index.html").read_text())
+        table_rows = resources.table_rows["deliveries table"]
+        self.assertEqual(table_rows[0][2], "Delivery")
+        self.assertEqual([row[2] for row in table_rows[1:]], ids)
+        svg = ET.parse(out / "figure.svg")
+        recorded = {}
+        for mark in svg.findall("s:g[@data-deliveries]", NS):
+            title = mark.findtext("s:title", namespaces=NS)
+            for ident, _ in json.loads(mark.get("data-deliveries")):
+                recorded[ident] = title
+        self.assertEqual(set(recorded), set(ids))
+        for ident in ids:
+            self.assertIn(f'"{ident}"', recorded[ident])
+
+    def test_csv_cell_policy_preserves_numbers_json_and_neutralizes_formulas(self):
+        for value in ("=1+1", "+1", "-1", "@cmd", "\t1+1", "\r1+1", "\n1+1"):
+            with self.subTest(value=value):
+                self.assertEqual(csv_cell(value), "'" + value)
+                self.assertEqual(cell(value), value)
+        for value in (0, 3, 0.25, ("=1+1", "s.one")):
+            with self.subTest(value=value):
+                self.assertEqual(csv_cell(value), cell(value))
+        self.assertEqual(csv_cell("plain-id"), "plain-id")
+
+    def test_csv_policy_leaves_retained_fixture_cells_unchanged(self):
+        tables = []
+        tables.extend(
+            topology_tables(
+                json.loads((ROOT / "examples/thermometers.json").read_bytes())
+            )
+        )
+        tables.extend(
+            trace_tables(
+                json.loads((ROOT / "examples/beacon-trace.json").read_bytes())
+            )
+        )
+        for name, builder in (
+            ("beacon-beliefs", lambda doc: (belief_table(doc),)),
+            ("beacon-selected-beliefs", trajectory_tables),
+            ("native-pymdp", lambda doc: (belief_table(doc),)),
+            ("native-controlled-action-0", trajectory_tables),
+            ("native-controlled-action-1", trajectory_tables),
+        ):
+            doc = json.loads((ROOT / "examples" / f"{name}.json").read_bytes())
+            tables.extend(builder(doc))
+        for table in tables:
+            for row in table.rows:
+                for value in row:
+                    self.assertEqual(csv_cell(value), cell(value))
+
+    def test_topology_rejects_duplicate_participants_reversed_ports_and_bad_delays(
+        self,
+    ):
+        base = json.loads((ROOT / "examples/thermometers.json").read_bytes())
+        cases = []
+        duplicate = deepcopy(base)
+        duplicate["participants"].append(deepcopy(duplicate["participants"][0]))
+        cases.append((duplicate, "duplicate participant"))
+        reversed_route = deepcopy(base)
+        reversed_route["routes"][0] = {
+            "from": "station.belief",
+            "to": "outdoor.belief",
+        }
+        cases.append((reversed_route, "reversed port"))
+        undeclared = deepcopy(base)
+        undeclared["routes"][0]["to"] = "missing.port"
+        cases.append((undeclared, "undeclared"))
+        malformed_route = deepcopy(base)
+        malformed_route["routes"][0]["from"] = "outdoor"
+        cases.append((malformed_route, "invalid port endpoint"))
+        malformed_participant = deepcopy(base)
+        malformed_participant["participants"][0]["id"] = "bad id"
+        cases.append((malformed_participant, "participant"))
+        malformed_direction = deepcopy(base)
+        malformed_direction["participants"][0]["ports"]["belief"]["direction"] = (
+            "sideways"
+        )
+        cases.append((malformed_direction, "port direction"))
+        for delay in (-1, True, "0", 1.5):
+            bad_delay = deepcopy(base)
+            bad_delay["routes"][0]["delay"] = delay
+            cases.append((bad_delay, "delay"))
+        for index, (doc, reason) in enumerate(cases):
+            with (
+                self.subTest(index=index, reason=reason),
+                self.assertRaisesRegex(ValueError, reason),
+            ):
+                topology_tables(doc)
+
+    def test_trace_rejects_duplicate_ids_and_malformed_guards(self):
+        base = json.loads((ROOT / "examples/beacon-trace.json").read_bytes())
+        cases = []
+        duplicate_delivery = deepcopy(base)
+        duplicate_delivery["deliveries"].append(
+            deepcopy(duplicate_delivery["deliveries"][0])
+        )
+        cases.append((duplicate_delivery, "duplicate delivery"))
+        duplicate_call = deepcopy(base)
+        duplicate_call["calls"].append({**duplicate_call["calls"][0], "tick": 5})
+        cases.append((duplicate_call, "duplicate call ID"))
+        duplicate_event = deepcopy(base)
+        duplicate_event["events"].append(
+            {**duplicate_event["events"][0], "kind": "other"}
+        )
+        cases.append((duplicate_event, "duplicate event sequence"))
+        malformed_source = deepcopy(base)
+        malformed_source["deliveries"][0]["source"] = "experiment"
+        cases.append((malformed_source, "invalid port endpoint"))
+        omitted_source = deepcopy(base)
+        omitted_source["deliveries"][0]["sources"] = ["experiment.lamp"]
+        cases.append((omitted_source, "omit the primary source"))
+        for field_name, value, reason in (
+            ("tick", -1, "tick"),
+            ("tick", True, "tick"),
+            ("seq", -1, "event sequence"),
+            ("seq", True, "event sequence"),
+        ):
+            doc = deepcopy(base)
+            if field_name == "tick":
+                doc["deliveries"][0]["tick"] = value
+            else:
+                doc["events"][0]["seq"] = value
+            cases.append((doc, reason))
+        for index, (doc, reason) in enumerate(cases):
+            with (
+                self.subTest(index=index, reason=reason),
+                self.assertRaisesRegex(ValueError, reason),
+            ):
+                trace_tables(doc)
+
+    def test_reports_have_no_remote_assets_scripts_or_stylesheets(self):
+        cases = (
+            ("topology", "thermometers.json"),
+            ("trace", "beacon-trace.json"),
+            ("beliefs", "beacon-beliefs.json"),
+            ("beliefs", "beacon-selected-beliefs.json"),
+            ("beliefs", "native-pymdp.json"),
+            ("beliefs", "native-controlled-action-1.json"),
+        )
+        for kind, source_name in cases:
+            with self.subTest(kind=kind, source=source_name):
+                out = self.base / f"offline-{kind}-{source_name.removesuffix('.json')}"
+                render(kind, ROOT / "examples" / source_name, out)
+                html = (out / "index.html").read_text()
+                svg = (out / "figure.svg").read_text()
+                resources = HTMLResources()
+                resources.feed(html)
+                self.assertEqual(resources.inline_scripts, 0)
+                for ref in resources.refs:
+                    self.assertFalse(ref.startswith(("http:", "https:", "//")))
+                for text in (html, svg):
+                    self.assertNotIn("@import", text.lower())
+                    self.assertNotIn("<link", text.lower())
+                    self.assertNotIn("<script", text.lower())
+                    self.assertNotIn("javascript:", text.lower())
+                    self.assertNotRegex(text, r"(?i)\son[a-z]+\s*=")
+                    without_namespace = text.replace(
+                        'xmlns="http://www.w3.org/2000/svg"', ""
+                    )
+                    self.assertNotRegex(without_namespace, r"(?i)https?://")
+                    self.assertNotIn("url(", text.lower())
 
     def test_topology_lanes_csv_and_manifest_match_ordered_routes(self):
         doc, out, svg = self.report("topology")

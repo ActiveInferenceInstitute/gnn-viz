@@ -34,4 +34,4 @@ G(a) = D_{\mathrm{KL}}(p_a(R)\Vert U_4) + H_a(R\mid S)
      = \log 4 - I_a(S;R).
 $$ {#eq:reported-expected-free-energy}
 
-Expanding the divergence gives [@eq:reported-expected-free-energy]. It uses exact predictive probabilities and no action cost. The scoring alphabet includes the erasure symbol even for the reliable instrument. Giving each action a separately normalized preference over only its reachable symbols would change the comparison.
+Expanding the divergence gives the second equality in [@eq:reported-expected-free-energy]. It uses exact predictive probabilities and no action cost. The scoring alphabet includes the erasure symbol even for the reliable instrument. Giving each action a separately normalized preference over only its reachable symbols would change the comparison.
