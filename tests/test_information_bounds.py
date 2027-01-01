@@ -33,11 +33,11 @@ class InformationBounds(unittest.TestCase):
             e = percent / 100
             low, high = bounds(e)
             for mixture, target in (((w, 0, 1 - w), low), ((0, 0, 1), high)):
-                keep = [1 - e * x / float(sum(row)) for x, row in zip(mixture, source)]
+                keep = [1 - e * x / float(sum(row)) for x, row in zip(mixture, source, strict=True)]
                 self.assertTrue(all(0 <= k <= 1 for k in keep))
-                kept = [tuple(k * p for p in row) for k, row in zip(keep, source)]
+                kept = [tuple(k * p for p in row) for k, row in zip(keep, source, strict=True)]
                 erased = tuple(
-                    sum(row[s] * (1 - k) for row, k in zip(source, keep))
+                    sum(row[s] * (1 - k) for row, k in zip(source, keep, strict=True))
                     for s in range(2)
                 )
                 self.assertAlmostEqual(sum(erased), e)
@@ -55,7 +55,7 @@ class InformationBounds(unittest.TestCase):
             line = fig.find(f".//*[@id='{field}']")
             marks = line.attrib["points"].split()
             self.assertEqual(len(marks), 49)
-            for i, (row, xy) in enumerate(zip(rows, marks)):
+            for i, (row, xy) in enumerate(zip(rows, marks, strict=True)):
                 e = i / 100
                 self.assertAlmostEqual(float(row["loss"]), e)
                 lo, hi = bounds(e)
