@@ -2,11 +2,15 @@
 
 **Preprint** · [DOI 10.5281/zenodo.25662399](https://doi.org/10.5281/zenodo.25662399) · [Methods manuscript](docs/manuscript/README.md)
 
-**Cite v2026.12.16** · [Version DOI 10.5281/zenodo.25308268](https://doi.org/10.5281/zenodo.25308268) · [All versions](https://doi.org/10.5281/zenodo.25308267) · [Source and Python packages](https://github.com/ActiveInferenceInstitute/gnn-viz/releases/tag/v2026.12.16)
+**Cite v2027.1.1** · [All versions](https://doi.org/10.5281/zenodo.25308267) · [Archived v2026.12.16 DOI 10.5281/zenodo.25308268](https://doi.org/10.5281/zenodo.25308268) · [Releases](https://github.com/ActiveInferenceInstitute/gnn-viz/releases)
 
 Render a Generalized Notation Notation routing topology, an exported coordinator trace, or an explicitly disclosed belief trajectory on Linux. Each report includes an offline HTML page, an accessible SVG, CSV tables and a manifest. The renderer has no runtime dependencies and supports Python 3.14 and 3.15. A browser can open the generated report directly from disk.
 
 [How can equal delivery rates imply opposite choices?](docs/verification.md#reproduce-a-decision-from-the-reporting-channel) Compare an independent outage with a reporting rule that conceals just one reading.
+
+## Version 2027.1.1
+
+Calendar version bump aligning `pyproject.toml`, `__version__`, `CITATION.cff`, `uv.lock`, and `.github/calendar-release.json` (`v2027.01.01`). Historical report manifests and archived Zenodo version DOI `10.5281/zenodo.25308268` remain bound to `v2026.12.16`.
 
 ## Version 2026.12.16
 
