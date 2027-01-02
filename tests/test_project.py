@@ -118,14 +118,17 @@ class ProjectMetadata(unittest.TestCase):
             if line.startswith("version:")
         )
         calendar = json.loads((ROOT / ".github/calendar-release.json").read_text())
+        calendar_version = ".".join(
+            str(int(p)) for p in calendar["tag"].removeprefix("v").split(".")
+        )
         versions = {
             "pyproject": pyproject["project"]["version"],
             "module": __version__,
             "citation": citation_version,
-            "calendar": calendar["tag"].removeprefix("v"),
+            "calendar": calendar_version,
             "uv_lock": lock_versions[0],
         }
-        self.assertEqual(set(versions.values()), {"2026.12.16"}, versions)
+        self.assertEqual(set(versions.values()), {"2027.1.1"}, versions)
 
     def test_root_readme_links_the_preprint(self):
         readme = (ROOT / "README.md").read_text()
